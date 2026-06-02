@@ -1,0 +1,32 @@
+// fastc-core-log — structured leveled logging for fastC.
+//
+// Public source of `mod log`. Shipped in the fastC v1.0 prelude;
+// this repository is the future installable home (via `fastc add`
+// once stage 1.7's vendor-consumption flow lands).
+//
+// Levels (i32 constants, threshold-comparable):
+//
+//   level_debug() == 0
+//   level_info()  == 1
+//   level_warn()  == 2
+//   level_error() == 3
+//
+// Per-message API:
+//
+//   pub fn debug(msg: raw(u8)) -> void
+//   pub fn info(msg: raw(u8))  -> void
+//   pub fn warn(msg: raw(u8))  -> void
+//   pub fn error(msg: raw(u8)) -> void
+//
+// Structured key/value helpers — emit on the same line, no
+// terminator, expected to be paired with a closing log call:
+//
+//   pub fn kv_int(key: raw(u8), value: i32) -> void
+//   pub fn kv_str(key: raw(u8), value: raw(u8)) -> void
+//
+// All log calls write to stdout. They allocate nothing — level
+// prefixes are static cstrs and message bytes are walked by hand
+// — so log is safe inside `@noalloc` functions.
+//
+// Implementation currently in the fastC prelude
+// (crates/fastc/src/prelude.rs `mod log { ... }`).
