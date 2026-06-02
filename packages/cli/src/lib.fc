@@ -1,0 +1,38 @@
+// fastc-core-cli — argv access and flag parsing for fastC.
+//
+// This is the public source of `mod cli`. v1.0 ships the same
+// surface in the fastC compiler's built-in prelude, so until the
+// `fastc add` flow lands (stage 1.7's vendor-package consumption
+// path) this file is documentation + a stable home for the API.
+//
+// Surface:
+//
+//   use cli::count;
+//   use cli::arg_at;
+//   use cli::program_name;
+//   use cli::has_flag;
+//   use cli::flag_value;
+//   use cli::flag_int;
+//   use cli::is_null;
+//   use cli::null_arg;
+//
+// Capability policy: argv is read-only process state already
+// dropped on you by the OS — treated as ambient like stdin. A
+// `CapArgs` token is not required in v1. A future tightening may
+// add one if the threat model for argv-injection sharpens.
+//
+// Flag forms accepted by `flag_value` and `flag_int`:
+//
+//   --name=value    (one-token, '=' separator)
+//   --name value    (two-token, consumes next argv slot)
+//
+// First matching occurrence wins; later duplicates are ignored.
+// Single-dash short flags (`-n`) are deferred until a real user
+// asks for them.
+
+// The implementation currently lives in the fastC prelude
+// (crates/fastc/src/prelude.rs `mod cli { ... }`). Pulling it
+// inline here is a packaging task scheduled alongside the
+// `fastc add` vendor-consumption flow. The public API is final
+// — only the *where the bytes live* changes when this repo
+// becomes installable.
