@@ -1,0 +1,34 @@
+// fastc-core-http — HTTP/1.1 client preview for fastC.
+//
+// Public source of `mod http`. Shipped in the fastC v1.0 prelude;
+// this repository is the future installable home.
+//
+// Cap-typed surface:
+//
+//   pub fn get_status(c: ref(CapNetConnect), host: raw(u8), port: i32,
+//                     path: raw(u8)) -> i32
+//
+// Opens a TCP connection, sends `GET <path> HTTP/1.1\r\nHost:
+// <host>\r\nConnection: close\r\n\r\n`, reads the response status
+// line, returns the 3-digit HTTP status code. Returns -1 on
+// connect / send / recv failure.
+//
+// Why a CapNetConnect: every fastC function that reaches the
+// network must declare a `ref(CapNetConnect)` parameter. The
+// type system makes ambient network access impossible — only
+// `main` can mint the cap via `caps::init()`, and it threads
+// down through call args explicitly.
+//
+// v1 scope:
+//
+//   - GET requests only
+//   - Status line parsing — body / headers not surfaced
+//   - HTTP/1.1 (no TLS, no HTTP/2, no chunked transfer)
+//   - WASI: link-compatible stubs return -1; full BSD-socket
+//     support follows wasi-sockets stabilization
+//
+// Runtime FFI: `fc_net_connect_tcp` / `fc_net_send` /
+// `fc_net_recv` / `fc_net_close` in `runtime/fastc_runtime.h`.
+//
+// Implementation currently in the fastC prelude
+// (crates/fastc/src/prelude.rs `mod http { ... }`).
