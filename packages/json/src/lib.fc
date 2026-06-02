@@ -1,0 +1,31 @@
+// fastc-core-json — JSON encoder + decoder slice for fastC.
+//
+// Public source of `mod json`. Shipped in the fastC v1.0 prelude;
+// this repository is the future installable home (via `fastc add`).
+//
+// Encoder surface — builder model over a `Str` buffer:
+//
+//   pub fn new_builder() -> JsonBuilder
+//   pub fn obj_start(b: mref(JsonBuilder)) -> void
+//   pub fn obj_end(b: mref(JsonBuilder)) -> void
+//   pub fn arr_start(b: mref(JsonBuilder)) -> void
+//   pub fn arr_end(b: mref(JsonBuilder)) -> void
+//   pub fn key(b: mref(JsonBuilder), k: raw(u8)) -> void
+//   pub fn str_value(b: mref(JsonBuilder), s: raw(u8)) -> void
+//   pub fn int_value(b: mref(JsonBuilder), n: i32) -> void
+//   pub fn bool_value(b: mref(JsonBuilder), v: bool) -> void
+//   pub fn null_value(b: mref(JsonBuilder)) -> void
+//   pub fn release_builder(b: mref(JsonBuilder)) -> void
+//
+// Decoder slice — pull a top-level integer field:
+//
+//   pub fn find_int(text: raw(u8), key: raw(u8), fallback: i64) -> i64
+//
+// v1 scope: encoder handles every standard JSON value type;
+// decoder is limited to top-level integer extraction. Object
+// nesting depth is tracked so deep `"key": <int>` matches are
+// skipped at depth != 1. Full AST decoder lands when the surface
+// has more user demand.
+//
+// Implementation currently in the fastC prelude
+// (crates/fastc/src/prelude.rs `mod json { ... }`).
