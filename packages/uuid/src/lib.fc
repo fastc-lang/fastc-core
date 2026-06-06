@@ -1,0 +1,51 @@
+// fastc-core-uuid — UUID v4 generation and parsing for fastC.
+//
+// This is the public source of `mod uuid`. v1.0 ships the same
+// surface in the fastC compiler's built-in prelude, so until the
+// `fastc add` flow lands (stage 1.7's vendor-package consumption
+// path) this file is documentation + a stable home for the API.
+//
+// Surface:
+//
+//   struct Uuid { bytes: arr(u8, 16) }
+//
+//   use uuid::v4;       // (cap: ref(CapRand)) -> Uuid
+//   use uuid::nil;      // () -> Uuid
+//   use uuid::parse;    // (s: Str) -> opt(Uuid)
+//   use uuid::format;   // (u: Uuid) -> Str
+//
+// Capability policy:
+//
+//   - `v4` requires `ref(CapRand)` — randomness is sourced from
+//     the OS RNG via the capability, so every UUID minted is
+//     auditable through the cap surface.
+//   - `nil`, `parse`, `format` are pure. No ambient state, no
+//     capability token required.
+//
+// Generation (`v4`):
+//
+//   RFC 4122 §4.4 random UUID. Sixteen bytes from the OS RNG,
+//   then the two version/variant bits are overwritten:
+//
+//     bytes[6] = (bytes[6] & 0x0F) | 0x40   // version = 4
+//     bytes[8] = (bytes[8] & 0x3F) | 0x80   // variant = RFC 4122
+//
+// Textual form:
+//
+//   xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx  (36 chars, 8-4-4-4-12)
+//
+//   `format` always emits lowercase. `parse` accepts upper- or
+//   lowercase hex and returns `None` on any malformed input:
+//   wrong length, wrong hyphen positions, or non-hex characters.
+//
+// Round-trip guarantee:
+//
+//   For every `u: Uuid`, `parse(format(u)) == Some(u)`.
+//   For every `s: Str` that `parse(s) == Some(u)`, `format(u)`
+//   equals `s` after lowercasing.
+//
+// The implementation lands inline here in the post-cutover sprint
+// alongside the `fastc add` vendor-consumption flow. Until then,
+// the same API is available via the fastC prelude in every v1.0
+// build. The public surface is final — only the location of the
+// bytes changes when this repo becomes installable.
