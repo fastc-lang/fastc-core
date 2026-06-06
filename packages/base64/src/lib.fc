@@ -1,0 +1,48 @@
+// fastc-core-base64 — RFC 4648 base64 encoding / decoding for fastC.
+//
+// This is the public source of `mod base64`. v1.0 ships the same
+// surface in the fastC compiler's built-in prelude, so until the
+// `fastc add` flow lands (stage 1.7's vendor-package consumption
+// path) this file is documentation + a stable home for the API.
+//
+// Surface:
+//
+//   use base64::encode;       // (bytes: slice(u8)) -> Str
+//   use base64::decode;       // (s: Str) -> opt(Vec[u8])
+//   use base64::encode_url;   // (bytes: slice(u8)) -> Str
+//   use base64::decode_url;   // (s: Str) -> opt(Vec[u8])
+//
+// Alphabets and padding (RFC 4648):
+//
+//   encode / decode          §4 standard alphabet (A-Za-z0-9+/),
+//                            '=' padding on output, strict padding
+//                            required on input.
+//   encode_url / decode_url  §5 URL-safe alphabet (A-Za-z0-9-_),
+//                            no padding on output, no padding
+//                            accepted on input.
+//
+// `decode` and `decode_url` return `None` on any of:
+//   - characters outside the selected alphabet,
+//   - malformed padding (standard form: must be 0, 1, or 2 '='),
+//   - truncated final quantum (length not a multiple of 4 for
+//     the standard form; not a valid url-safe length for the
+//     url-safe form).
+//
+// Capability policy: pure data transform. No `Cap*` token is
+// required, accepted, or threaded through. The functions touch
+// no syscalls, no clock, no filesystem, no network. The only
+// observable effect is the returned `Str` / `Vec[u8]` allocation.
+//
+// Determinism: output bytes are a pure function of input bytes.
+// The same input always yields the same output, byte-for-byte —
+// this is part of what makes base64 useful for content-addressed
+// storage and reproducible artifacts.
+
+// The implementation currently lives in the fastC prelude
+// (crates/fastc/src/prelude.rs `mod base64 { ... }`). Pulling it
+// inline here is a packaging task scheduled for the post-cutover
+// sprint, alongside the `fastc add` vendor-consumption flow. The
+// public API is final — only *where the bytes live* changes when
+// this repo becomes installable.
+//
+// Until then this file is API-documentation only.
