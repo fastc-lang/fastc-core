@@ -1,9 +1,8 @@
 // fastc-core-uuid — UUID v4 generation and parsing for fastC.
 //
-// This is the public source of `mod uuid`. v1.0 ships the same
-// surface in the fastC compiler's built-in prelude, so until the
-// `fastc add` flow lands (stage 1.7's vendor-package consumption
-// path) this file is documentation + a stable home for the API.
+// STATUS: NOT IMPLEMENTED. There is no `mod uuid` anywhere in fastC yet,
+// in this file or in the compiler prelude. The surface below is a design plan.
+// Planned for a 1.x release; track fastc-lang/fastC#65.
 //
 // Surface:
 //
@@ -44,8 +43,5 @@
 //   For every `s: Str` that `parse(s) == Some(u)`, `format(u)`
 //   equals `s` after lowercasing.
 //
-// The implementation lands inline here in the post-cutover sprint
-// alongside the `fastc add` vendor-consumption flow. Until then,
-// the same API is available via the fastC prelude in every v1.0
-// build. The public surface is final — only the location of the
-// bytes changes when this repo becomes installable.
+// Nothing is implemented yet: not here, and not in the compiler prelude.
+// The surface above is the plan and may change before it ships.

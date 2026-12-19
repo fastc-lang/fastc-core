@@ -1,15 +1,14 @@
 # fastc-core-uuid
 
-UUID v4 generation and parsing for [fastC](https://github.com/Skelf-Research/fastc).
+> **Not implemented yet.** Planned for a 1.x release; track [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65). There is no `uuid` module in the fastC compiler or its prelude, and this repository contains no code (`src/lib.fc` is comments only, and so is the `v0.1.0` release). The API below is a design plan, not a shipped surface.
+>
+> *Correction (2026-12-19): earlier versions of this README said the implementation shipped in the fastC v1.0 prelude. It did not.*
 
-Part of the fastc-core launch set. **The implementation currently ships
-inside the fastC compiler's built-in prelude** — every fastC v1.0
-program already gets `use uuid::*` for free. This repository is the
-public home for the module's API and will become installable via
-`fastc add github.com/Skelf-Research/fastc-core-uuid` once stage 1.7's
-vendor-consumption flow completes the loop.
+UUID v4 generation and parsing for [fastC](https://github.com/fastc-lang/fastC).
 
-## Surface
+## Planned API
+
+Design intent only. None of these functions exist yet, and the signatures may change before they ship.
 
 ```fc
 use uuid::Uuid;          // struct Uuid { bytes: arr(u8, 16) }
@@ -35,7 +34,9 @@ xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 malformed input (wrong length, wrong hyphen positions, non-hex
 character). `format` always emits lowercase.
 
-## Example
+## Planned usage
+
+Illustrative only: this does not compile today.
 
 ```fc
 use uuid::v4;
@@ -55,7 +56,7 @@ fn main(cap: ref(CapRand)) -> i32 {
 }
 ```
 
-## Capability policy
+## Capability policy (planned)
 
 `v4` needs `ref(CapRand)` — the OS RNG is the source of randomness,
 and every call to `v4` is auditable through the capability surface.
@@ -64,10 +65,7 @@ and require no capability token.
 
 ## Status
 
-`v0.1.0 — preview.` API is final; the package becomes a true
-installable via `fastc add` once the consumption flow ships. Until
-then, the same API is available in every fastC v1.0 program via
-the built-in prelude.
+**Not implemented.** The `v0.1.0` tag and release contain no code. Planned for a 1.x release; track [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65).
 
 ## License
 
