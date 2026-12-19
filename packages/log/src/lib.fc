@@ -1,8 +1,8 @@
 // fastc-core-log — structured leveled logging for fastC.
 //
-// Public source of `mod log`. Shipped in the fastC v1.0 prelude;
-// this repository is the future installable home (via `fastc add`
-// once stage 1.7's vendor-consumption flow lands).
+// STATUS: no code in this file. `mod log` is implemented in the fastC
+// compiler's built-in prelude (crates/fastc/src/prelude.rs). This repository
+// will hold the standalone package once the vendor flow lands (fastC#65).
 //
 // Levels (i32 constants, threshold-comparable):
 //
