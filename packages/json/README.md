@@ -1,9 +1,8 @@
 # fastc-core-json
 
-JSON encoder + integer-field decoder for [fastC](https://github.com/Skelf-Research/fastc).
+> **Status:** Available today in the fastC compiler's built-in prelude (`use json::*`). This repository will hold the standalone package once the vendor flow lands; it contains no code yet (`src/lib.fc` is comments only, and so is the `v0.1.0` release). Tracking: [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65).
 
-Part of the fastc-core launch set. Implementation ships in the
-fastC v1.0 prelude — `use json::*` works out of the box.
+JSON encoder + integer-field decoder for [fastC](https://github.com/fastc-lang/fastC).
 
 ## Encoder
 
@@ -48,7 +47,7 @@ Full DOM + streaming decoder lands when there's user demand.
 
 ## Status
 
-`v0.1.0 — preview.` API is final.
+Available in the fastC v1.0 built-in prelude (`use json::*`). This repository contains no code yet: the `v0.1.0` tag and release mark the documented API, not a code release. It becomes an installable package via `fastc add` once the vendor-consumption flow lands ([fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65)).
 
 ## License
 
