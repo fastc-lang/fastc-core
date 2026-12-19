@@ -1,9 +1,8 @@
 # fastc-core-toml
 
-Read-only flat-table TOML parser for [fastC](https://github.com/Skelf-Research/fastc).
+> **Status:** Available today in the fastC compiler's built-in prelude (`use toml::*`). This repository will hold the standalone package once the vendor flow lands; it contains no code yet (`src/lib.fc` is comments only, and so is the `v0.1.0` release). Tracking: [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65).
 
-Part of the fastc-core launch set. Implementation ships in the
-fastC v1.0 prelude — `use toml::*` works out of the box.
+Read-only flat-table TOML parser for [fastC](https://github.com/fastc-lang/fastC).
 
 ## Surface
 
@@ -44,7 +43,7 @@ config" — that's what v1 covers.
 
 ## Status
 
-`v0.1.0 — preview.` API is final.
+Available in the fastC v1.0 built-in prelude (`use toml::*`). This repository contains no code yet: the `v0.1.0` tag and release mark the documented API, not a code release. It becomes an installable package via `fastc add` once the vendor-consumption flow lands ([fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65)).
 
 ## License
 

@@ -1,7 +1,8 @@
 // fastc-core-toml — read-only flat-table TOML parser for fastC.
 //
-// Public source of `mod toml`. Shipped in the fastC v1.0 prelude;
-// this repository is the future installable home.
+// STATUS: no code in this file. `mod toml` is implemented in the fastC
+// compiler's built-in prelude (crates/fastc/src/prelude.rs). This repository
+// will hold the standalone package once the vendor flow lands (fastC#65).
 //
 // Surface:
 //
