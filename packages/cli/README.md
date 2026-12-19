@@ -1,13 +1,8 @@
 # fastc-core-cli
 
-Argv access and flag parsing for [fastC](https://github.com/Skelf-Research/fastc).
+> **Status:** Available today in the fastC compiler's built-in prelude (`use cli::*`). This repository will hold the standalone package once the vendor flow lands; it contains no code yet (`src/lib.fc` is comments only, and so is the `v0.1.0` release). Tracking: [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65).
 
-Part of the fastc-core launch set. **The implementation currently ships
-inside the fastC compiler's built-in prelude** — every fastC v1.0
-program already gets `use cli::*` for free. This repository is the
-public home for the module's API and will become installable via
-`fastc add github.com/Skelf-Research/fastc-core-cli` once stage 1.7's
-vendor-consumption flow completes the loop.
+Argv access and flag parsing for [fastC](https://github.com/fastc-lang/fastC).
 
 ## Surface
 
@@ -61,10 +56,7 @@ may be added if the threat model around argv-injection tightens.
 
 ## Status
 
-`v0.1.0 — preview.` API is final; the package becomes a true
-installable via `fastc add` once the consumption flow ships. Until
-then, the same API is available in every fastC v1.0 program via
-the built-in prelude.
+Available in the fastC v1.0 built-in prelude (`use cli::*`). This repository contains no code yet: the `v0.1.0` tag and release mark the documented API, not a code release. It becomes an installable package via `fastc add` once the vendor-consumption flow lands ([fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65)).
 
 ## License
 
