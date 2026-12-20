@@ -1,32 +1,25 @@
-// fastc-core-log — structured leveled logging for fastC.
+// fastc-core-log: Leveled, structured logging to stdout.
 //
-// STATUS: no code in this file. `mod log` is implemented in the fastC
-// compiler's built-in prelude (crates/fastc/src/prelude.rs). This repository
-// will hold the standalone package once the vendor flow lands (fastC#65).
+// STATUS: a facade over the compiler prelude. The implementation is
+// `mod log` in the fastC compiler's built-in prelude, which every fastC
+// program can already use as `use log::...;` with no dependency.
+// This package exposes that surface under its own module name so it
+// can be added with `fastc add`, pinned by commit and sha256, and
+// checked in CI against each fastC release. Moving the implementation
+// into this repository is tracked in fastc-lang/fastC#65.
 //
-// Levels (i32 constants, threshold-comparable):
+//   fastc add https://github.com/fastc-lang/fastc-core-log --name fastc_core_log
 //
-//   level_debug() == 0
-//   level_info()  == 1
-//   level_warn()  == 2
-//   level_error() == 3
-//
-// Per-message API:
-//
-//   pub fn debug(msg: raw(u8)) -> void
-//   pub fn info(msg: raw(u8))  -> void
-//   pub fn warn(msg: raw(u8))  -> void
-//   pub fn error(msg: raw(u8)) -> void
-//
-// Structured key/value helpers — emit on the same line, no
-// terminator, expected to be paired with a closing log call:
-//
-//   pub fn kv_int(key: raw(u8), value: i32) -> void
-//   pub fn kv_str(key: raw(u8), value: raw(u8)) -> void
-//
-// All log calls write to stdout. They allocate nothing — level
-// prefixes are static cstrs and message bytes are walked by hand
-// — so log is safe inside `@noalloc` functions.
-//
-// Implementation currently in the fastC prelude
-// (crates/fastc/src/prelude.rs `mod log { ... }`).
+//   mod fastc_core_log;
+//   use fastc_core_log::<name>;
+
+pub use log::level_debug;
+pub use log::level_info;
+pub use log::level_warn;
+pub use log::level_error;
+pub use log::debug;
+pub use log::info;
+pub use log::warn;
+pub use log::error;
+pub use log::kv_int;
+pub use log::kv_str;
