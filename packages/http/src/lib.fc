@@ -1,35 +1,24 @@
-// fastc-core-http — HTTP/1.1 client preview for fastC.
+// fastc-core-http: HTTP/1.1 GET status client, gated on CapNetConnect.
 //
-// STATUS: no code in this file. `mod http` is implemented in the fastC
-// compiler's built-in prelude (crates/fastc/src/prelude.rs). This repository
-// will hold the standalone package once the vendor flow lands (fastC#65).
+// STATUS: a facade over the compiler prelude. The implementation is
+// `mod http` in the fastC compiler's built-in prelude, which every fastC
+// program can already use as `use http::...;` with no dependency.
+// This package exposes that surface under its own module name so it
+// can be added with `fastc add`, pinned by commit and sha256, and
+// checked in CI against each fastC release. Moving the implementation
+// into this repository is tracked in fastc-lang/fastC#65.
 //
-// Cap-typed surface:
+// Functions that take a capability token are wrappers, not re-exports,
+// so the token appears in this file and `fastc add` reports it.
 //
-//   pub fn get_status(c: ref(CapNetConnect), host: raw(u8), port: i32,
-//                     path: raw(u8)) -> i32
+//   fastc add https://github.com/fastc-lang/fastc-core-http --name fastc_core_http
 //
-// Opens a TCP connection, sends `GET <path> HTTP/1.1\r\nHost:
-// <host>\r\nConnection: close\r\n\r\n`, reads the response status
-// line, returns the 3-digit HTTP status code. Returns -1 on
-// connect / send / recv failure.
-//
-// Why a CapNetConnect: every fastC function that reaches the
-// network must declare a `ref(CapNetConnect)` parameter. The
-// type system makes ambient network access impossible — only
-// `main` can mint the cap via `caps::init()`, and it threads
-// down through call args explicitly.
-//
-// v1 scope:
-//
-//   - GET requests only
-//   - Status line parsing — body / headers not surfaced
-//   - HTTP/1.1 (no TLS, no HTTP/2, no chunked transfer)
-//   - WASI: link-compatible stubs return -1; full BSD-socket
-//     support follows wasi-sockets stabilization
-//
-// Runtime FFI: `fc_net_connect_tcp` / `fc_net_send` /
-// `fc_net_recv` / `fc_net_close` in `runtime/fastc_runtime.h`.
-//
-// Implementation currently in the fastC prelude
-// (crates/fastc/src/prelude.rs `mod http { ... }`).
+//   mod fastc_core_http;
+//   use fastc_core_http::<name>;
+
+/// GET `path` from `host:port` over plain TCP and return the 3-digit HTTP
+/// status, or -1 on any error. `host` is an IPv4 address or a name the
+/// system resolver knows. No TLS, no redirects, no body.
+pub fn get_status(c: ref(CapNetConnect), host: raw(u8), port: i32, path: raw(u8)) -> i32 {
+    return http::get_status(c, host, port, path);
+}
