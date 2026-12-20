@@ -1,32 +1,27 @@
-// fastc-core-json — JSON encoder + decoder slice for fastC.
+// fastc-core-json: JSON encoder and top-level integer decoder.
 //
-// STATUS: no code in this file. `mod json` is implemented in the fastC
-// compiler's built-in prelude (crates/fastc/src/prelude.rs). This repository
-// will hold the standalone package once the vendor flow lands (fastC#65).
+// STATUS: a facade over the compiler prelude. The implementation is
+// `mod json` in the fastC compiler's built-in prelude, which every fastC
+// program can already use as `use json::...;` with no dependency.
+// This package exposes that surface under its own module name so it
+// can be added with `fastc add`, pinned by commit and sha256, and
+// checked in CI against each fastC release. Moving the implementation
+// into this repository is tracked in fastc-lang/fastC#65.
 //
-// Encoder surface — builder model over a `Str` buffer:
+//   fastc add https://github.com/fastc-lang/fastc-core-json --name fastc_core_json
 //
-//   pub fn new_builder() -> JsonBuilder
-//   pub fn obj_start(b: mref(JsonBuilder)) -> void
-//   pub fn obj_end(b: mref(JsonBuilder)) -> void
-//   pub fn arr_start(b: mref(JsonBuilder)) -> void
-//   pub fn arr_end(b: mref(JsonBuilder)) -> void
-//   pub fn key(b: mref(JsonBuilder), k: raw(u8)) -> void
-//   pub fn str_value(b: mref(JsonBuilder), s: raw(u8)) -> void
-//   pub fn int_value(b: mref(JsonBuilder), n: i32) -> void
-//   pub fn bool_value(b: mref(JsonBuilder), v: bool) -> void
-//   pub fn null_value(b: mref(JsonBuilder)) -> void
-//   pub fn release_builder(b: mref(JsonBuilder)) -> void
-//
-// Decoder slice — pull a top-level integer field:
-//
-//   pub fn find_int(text: raw(u8), key: raw(u8), fallback: i64) -> i64
-//
-// v1 scope: encoder handles every standard JSON value type;
-// decoder is limited to top-level integer extraction. Object
-// nesting depth is tracked so deep `"key": <int>` matches are
-// skipped at depth != 1. Full AST decoder lands when the surface
-// has more user demand.
-//
-// Implementation currently in the fastC prelude
-// (crates/fastc/src/prelude.rs `mod json { ... }`).
+//   mod fastc_core_json;
+//   use fastc_core_json::<name>;
+
+pub use json::new_builder;
+pub use json::obj_start;
+pub use json::obj_end;
+pub use json::arr_start;
+pub use json::arr_end;
+pub use json::key;
+pub use json::str_value;
+pub use json::int_value;
+pub use json::bool_value;
+pub use json::null_value;
+pub use json::release_builder;
+pub use json::find_int;

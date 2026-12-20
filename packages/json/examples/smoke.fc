@@ -1,0 +1,35 @@
+// fastc-core-json smoke test. Prints {"id":42,"name":"alice","ok":true} and exits 0.
+
+mod fastc_core_json;
+
+use fastc_core_json::new_builder;
+use fastc_core_json::obj_start;
+use fastc_core_json::obj_end;
+use fastc_core_json::key;
+use fastc_core_json::int_value;
+use fastc_core_json::str_value;
+use fastc_core_json::bool_value;
+use fastc_core_json::release_builder;
+use fastc_core_json::find_int;
+
+fn main() -> i32 {
+    let b: JsonBuilder = new_builder();
+    obj_start(addrm(b));
+    key(addrm(b), cstr("id"));
+    int_value(addrm(b), 42);
+    key(addrm(b), cstr("name"));
+    str_value(addrm(b), cstr("alice"));
+    key(addrm(b), cstr("ok"));
+    bool_value(addrm(b), true);
+    obj_end(addrm(b));
+    str::write_line(addr(b.out));
+    let want: Str = str::from_cstr(cstr("{\"id\":42,\"name\":\"alice\",\"ok\":true}"));
+    let same: bool = str::eq(addr(b.out), addr(want));
+    str::dispose(addrm(want));
+    release_builder(addrm(b));
+    let id: i64 = find_int(cstr("{\"id\": 42, \"inner\": {\"count\": 9}, \"count\": 7}"), cstr("count"), cast(i64, -1));
+    if (same && (id == cast(i64, 7))) {
+        return 0;
+    }
+    return 1;
+}
