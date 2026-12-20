@@ -1,62 +1,87 @@
 # fastc-core-cli
 
-> **Status:** Available today in the fastC compiler's built-in prelude (`use cli::*`). This repository will hold the standalone package once the vendor flow lands; it contains no code yet (`src/lib.fc` is comments only, and so is the `v0.1.0` release). Tracking: [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65).
+> **Status: shipped in the fastC prelude; this package is a facade over it.** The implementation is `mod cli` in the fastC compiler's built-in prelude (since fastC 1.0), so every fastC program can already `use cli::...;` with no dependency. `src/lib.fc` re-exports that surface so the package can be added with `fastc add`, pinned by commit and sha256, and imported under its own name. It has no implementation of its own; moving the code into this repository is tracked in [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65). CI builds and runs the example against the latest fastC release on every push and weekly.
+>
+> *Correction (2026-12-20): up to and including the `v0.1.0` tag, `src/lib.fc` in this repository was comments only, and an earlier README described the package as not implemented or as shipping from this repository. 0.2.0 is the first version with code.*
 
-Argv access and flag parsing for [fastC](https://github.com/fastc-lang/fastC).
+Command-line arguments and flag parsing for [fastC](https://github.com/fastc-lang/fastC).
 
-## Surface
+## Two ways to use it
 
-```fc
-use cli::count;          // i32 — argv count, including argv[0]
-use cli::arg_at;         // (i: i32) -> raw(u8) — argv[i], null when OOB
-use cli::program_name;   // raw(u8) — argv[0]
+**From the prelude (no dependency).** Works in any fastC program:
 
-use cli::has_flag;       // (name: raw(u8)) -> bool
-use cli::flag_value;     // (name: raw(u8)) -> raw(u8) — null if absent
-use cli::flag_int;       // (name: raw(u8), fallback: i32) -> i32
-
-use cli::is_null;        // (p: raw(u8)) -> bool
-use cli::null_arg;       // () -> raw(u8) — the NULL sentinel
+```c
+use cli::<name>;
 ```
 
-Flag forms accepted (first match wins, later duplicates ignored):
+**As a package.** Pins the code you depend on and shows its capabilities at `fastc add` time:
 
+```bash
+fastc add https://github.com/fastc-lang/fastc-core-cli --name fastc_core_cli
 ```
---name=value     (one-token, `=` separator)
---name value     (two-token, consumes the next argv slot)
+
+```c
+mod fastc_core_cli;
+use fastc_core_cli::<name>;
 ```
+
+Both run the same code: the package calls into the prelude module. `--name fastc_core_cli` is needed on fastC 1.3, where the default dependency name `fastc-core-cli` cannot appear in a `mod` line; from fastC 1.4 the default works and is imported as `mod fastc_core_cli;`. Do not name the dependency `cli`: that collides with the prelude module (`redefinition of 'cli'`).
+
+## API
+
+```c
+pub fn count() -> i32                                  // argc, including argv[0]
+pub fn arg_at(i: i32) -> raw(u8)                        // argv[i]; NULL when out of range
+pub fn program_name() -> raw(u8)                        // argv[0]
+pub fn has_flag(name: raw(u8)) -> bool                  // --name or --name=value present
+pub fn flag_value(name: raw(u8)) -> raw(u8)             // --name=value / --name value; NULL if absent
+pub fn flag_int(name: raw(u8), fallback: i32) -> i32    // flag_value parsed as i32, else fallback
+pub fn is_null(p: raw(u8)) -> bool
+pub fn null_arg() -> raw(u8)
+```
+
+## Notes
+
+Two flag forms are recognised, `--name=value` and `--name value`; the
+first match wins. Single-dash short flags, positionals and generated
+usage text are not implemented
+([fastc-core-cli#2](https://github.com/fastc-lang/fastc-core-cli/issues/2)).
+No capability is needed: argv is a read-only view of process state.
+
+## Capabilities
+
+None. Every function here is a pure computation or a read of process state.
 
 ## Example
 
-```fc
-use cli::flag_int;
-use cli::flag_value;
-use cli::is_null;
+[`examples/smoke.fc`](examples/smoke.fc), run in a project that added this package (`fastc run -- --count 3 --verbose`):
+
+```c
+// fastc-core-cli smoke test. Run with: fastc run -- --count 3 --verbose
+// Exits 0 when the flags were parsed as expected.
+
+mod fastc_core_cli;
+
+use fastc_core_cli::flag_int;
+use fastc_core_cli::has_flag;
+use fastc_core_cli::count;
 use io::println;
-use io::print_int;
-use io::put_char;
 
 fn main() -> i32 {
     let n: i32 = flag_int(cstr("count"), 1);
-    let name: raw(u8) = flag_value(cstr("name"));
-    if (is_null(name)) {
-        println(cstr("(no --name)"));
+    if (has_flag(cstr("verbose"))) {
+        println(cstr("verbose"));
     }
-    print_int(n);
-    put_char(10);
-    return 0;
+    if ((n == 3) && (has_flag(cstr("verbose")) && (count() == 4))) {
+        return 0;
+    }
+    return 1;
 }
 ```
 
-## Capability policy
+## CI
 
-Argv is read-only process state the OS hands you. v1 treats it as
-ambient like stdin — no `Cap*` token required. A `CapArgs` token
-may be added if the threat model around argv-injection tightens.
-
-## Status
-
-Available in the fastC v1.0 built-in prelude (`use cli::*`). This repository contains no code yet: the `v0.1.0` tag and release mark the documented API, not a code release. It becomes an installable package via `fastc add` once the vendor-consumption flow lands ([fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65)).
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) fails if `src/lib.fc` has no code or no public items, installs the latest fastC release (cosign-verified, as in the fastC install docs), type-checks and format-checks `src/lib.fc`, then creates a project with `fastc new`, adds this repository with `fastc add` at the commit under test, and runs `examples/smoke.fc`. It runs on Linux and macOS, on every push and pull request and weekly, so a fastC release that changes the prelude surface breaks this build.
 
 ## License
 
@@ -65,5 +90,3 @@ MIT
 ## Part of fastC
 
 [fastC](https://github.com/fastc-lang/fastC) is a systems language for verifiable AI-generated software: *specify once, generate freely, verify independently.* It compiles to portable C11. Contracts on public APIs are compiler obligations, and capabilities are typed arguments, so a signature shows what a function may do. See [www.fastc-lang.com](https://www.fastc-lang.com) and the [2.0 roadmap](https://github.com/fastc-lang/fastC/milestones).
-
-**2.0:** this package is slated to be one of the first fully verified (V3) `fastc-core` modules, with every contract proven statically and no runtime contract checks left ([fastC#27](https://github.com/fastc-lang/fastC/issues/27), in progress).

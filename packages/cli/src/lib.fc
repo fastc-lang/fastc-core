@@ -1,35 +1,23 @@
-// fastc-core-cli — argv access and flag parsing for fastC.
+// fastc-core-cli: Command-line arguments and flag parsing.
 //
-// STATUS: no code in this file. `mod cli` is implemented in the fastC
-// compiler's built-in prelude (crates/fastc/src/prelude.rs). This repository
-// will hold the standalone package once the vendor flow lands (fastC#65).
+// STATUS: a facade over the compiler prelude. The implementation is
+// `mod cli` in the fastC compiler's built-in prelude, which every fastC
+// program can already use as `use cli::...;` with no dependency.
+// This package exposes that surface under its own module name so it
+// can be added with `fastc add`, pinned by commit and sha256, and
+// checked in CI against each fastC release. Moving the implementation
+// into this repository is tracked in fastc-lang/fastC#65.
 //
-// Surface:
+//   fastc add https://github.com/fastc-lang/fastc-core-cli --name fastc_core_cli
 //
-//   use cli::count;
-//   use cli::arg_at;
-//   use cli::program_name;
-//   use cli::has_flag;
-//   use cli::flag_value;
-//   use cli::flag_int;
-//   use cli::is_null;
-//   use cli::null_arg;
-//
-// Capability policy: argv is read-only process state already
-// dropped on you by the OS — treated as ambient like stdin. A
-// `CapArgs` token is not required in v1. A future tightening may
-// add one if the threat model for argv-injection sharpens.
-//
-// Flag forms accepted by `flag_value` and `flag_int`:
-//
-//   --name=value    (one-token, '=' separator)
-//   --name value    (two-token, consumes next argv slot)
-//
-// First matching occurrence wins; later duplicates are ignored.
-// Single-dash short flags (`-n`) are deferred until a real user
-// asks for them.
+//   mod fastc_core_cli;
+//   use fastc_core_cli::<name>;
 
-// The implementation currently lives in the fastC prelude
-// (crates/fastc/src/prelude.rs `mod cli { ... }`). Pulling it
-// inline here is a packaging task scheduled alongside the
-// `fastc add` vendor-consumption flow.
+pub use cli::null_arg;
+pub use cli::is_null;
+pub use cli::count;
+pub use cli::arg_at;
+pub use cli::program_name;
+pub use cli::has_flag;
+pub use cli::flag_value;
+pub use cli::flag_int;
