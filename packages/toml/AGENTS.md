@@ -1,28 +1,19 @@
 # AGENTS.md
 
-**Status:** this repository contains no code. `src/lib.fc` is comments
-only, and so is the `v0.1.0` tag. The `toml` module is available today in
-the fastC compiler's built-in prelude: every fastC program can
-`use toml::*` without installing anything. This repository will hold the
-standalone package once the vendor flow (`fastc add`) lands; see
-fastc-lang/fastC#65.
+**Status: facade over the fastC prelude.** The code is `mod toml` in the fastC compiler's prelude. `src/lib.fc` re-exports it; there is no separate implementation here.
 
 ## For agents
 
-- Consume the module from the prelude (`use toml::*`). The source of
-  truth for signatures is `mod toml { ... }` in
-  `crates/fastc/src/prelude.rs` in fastc-lang/fastC.
-- `fastc explain <file>.fc` prints a JSON summary of every fn: name,
-  params, return type, annotations and `requires` clauses.
-- `fastc compile --caps-output=- foo.fc` prints the per-function
-  capability surface.
+- In a plain fastC program, use the prelude directly: `use toml::<name>;`. No dependency is needed.
+- If the project depends on this package, import it as a module: `mod fastc_core_toml;` then `use fastc_core_toml::<name>;`. Add it with `fastc add https://github.com/fastc-lang/fastc-core-toml --name fastc_core_toml`.
+- Never name the dependency or module `toml`; it collides with the prelude module.
+- The API is in README.md and matches the prelude exactly; do not invent functions that are not listed.
 
 ## What NOT to do
 
-- Don't fabricate `Cap*` tokens: the compiler rejects them
-  outside `mod caps`.
-- Don't try to `fastc add` this repo yet: the consumption flow
-  isn't wired, and there is no code here to vendor.
+- Don't fabricate `Cap*` tokens: the compiler rejects them outside `mod caps`.
+- Don't write `mod fastc-core-toml;` (hyphens are not allowed in module names).
+- Don't describe this repository as an independent implementation; it is a facade.
 
 ## License
 

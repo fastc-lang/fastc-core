@@ -1,49 +1,77 @@
 # fastc-core-toml
 
-> **Status:** Available today in the fastC compiler's built-in prelude (`use toml::*`). This repository will hold the standalone package once the vendor flow lands; it contains no code yet (`src/lib.fc` is comments only, and so is the `v0.1.0` release). Tracking: [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65).
+> **Status: shipped in the fastC prelude; this package is a facade over it.** The implementation is `mod toml` in the fastC compiler's built-in prelude (since fastC 1.0), so every fastC program can already `use toml::...;` with no dependency. `src/lib.fc` re-exports that surface so the package can be added with `fastc add`, pinned by commit and sha256, and imported under its own name. It has no implementation of its own; moving the code into this repository is tracked in [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65). CI builds and runs the example against the latest fastC release on every push and weekly.
+>
+> *Correction (2026-12-20): up to and including the `v0.1.0` tag, `src/lib.fc` in this repository was comments only, and an earlier README described the package as not implemented or as shipping from this repository. 0.2.0 is the first version with code.*
 
-Read-only flat-table TOML parser for [fastC](https://github.com/fastc-lang/fastC).
+Read-only flat-table TOML lookups for [fastC](https://github.com/fastc-lang/fastC).
 
-## Surface
+## Two ways to use it
 
-```fc
-use toml::find_int;     // (text, key, fallback) -> i64
-use toml::find_bool;    // (text, key, fallback) -> bool
+**From the prelude (no dependency).** Works in any fastC program:
+
+```c
+use toml::<name>;
 ```
 
-Both lookups are scoped to the **root table**. Keys inside
-`[section]` headers are skipped. Comments (`# ...`) are honored.
+**As a package.** Pins the code you depend on and shows its capabilities at `fastc add` time:
+
+```bash
+fastc add https://github.com/fastc-lang/fastc-core-toml --name fastc_core_toml
+```
+
+```c
+mod fastc_core_toml;
+use fastc_core_toml::<name>;
+```
+
+Both run the same code: the package calls into the prelude module. `--name fastc_core_toml` is needed on fastC 1.3, where the default dependency name `fastc-core-toml` cannot appear in a `mod` line; from fastC 1.4 the default works and is imported as `mod fastc_core_toml;`. Do not name the dependency `toml`: that collides with the prelude module (`redefinition of 'toml'`).
+
+## API
+
+```c
+pub fn find_int(text: raw(u8), key: raw(u8), fallback: i64) -> i64
+pub fn find_bool(text: raw(u8), key: raw(u8), fallback: bool) -> bool
+```
+
+## Notes
+
+Only keys of the root table are read: `[section]` headers end the search,
+`# comments` are skipped. Arrays of tables, inline tables, dotted keys,
+dates and multi-line strings are not supported. No capability is needed
+(reading the file is up to you, for example with `fs::read_to_str`).
+
+## Capabilities
+
+None. Every function here is a pure computation or a read of process state.
 
 ## Example
 
-```fc
-use toml::find_int;
-use toml::find_bool;
+[`examples/smoke.fc`](examples/smoke.fc), run in a project that added this package (`fastc run`):
 
-let cfg: raw(u8) = cstr("\
-# server config\n\
-port = 8080\n\
-debug = true\n\
-\n\
-[deploy]\n\
-port = 9999   # section-scoped, NOT found by root lookup\n\
-");
+```c
+// fastc-core-toml smoke test. Exits 0 when both keys are found.
 
-let port: i64 = find_int(cfg, cstr("port"), cast(i64, -1));     // 8080
-let debug: bool = find_bool(cfg, cstr("debug"), false);          // true
-let absent: i64 = find_int(cfg, cstr("missing"), cast(i64, 42)); // 42
+mod fastc_core_toml;
+
+use fastc_core_toml::find_int;
+use fastc_core_toml::find_bool;
+
+fn main() -> i32 {
+    let cfg: raw(u8) = cstr("# service\nport = 8080\ndebug = true\n\n[db]\nport = 5432\n");
+    let port: i64 = find_int(cfg, cstr("port"), cast(i64, -1));
+    let debug: bool = find_bool(cfg, cstr("debug"), false);
+    let missing: i64 = find_int(cfg, cstr("timeout"), cast(i64, 30));
+    if ((port == cast(i64, 8080)) && (debug && (missing == cast(i64, 30)))) {
+        return 0;
+    }
+    return 1;
+}
 ```
 
-## Out of scope (v1)
+## CI
 
-Arrays of tables, inline tables, dotted-key paths, date / time
-values, multi-line strings, section-scoped lookups. The 80% case
-is "pull a port / timeout / feature flag out of `fastc.toml`-shaped
-config" — that's what v1 covers.
-
-## Status
-
-Available in the fastC v1.0 built-in prelude (`use toml::*`). This repository contains no code yet: the `v0.1.0` tag and release mark the documented API, not a code release. It becomes an installable package via `fastc add` once the vendor-consumption flow lands ([fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65)).
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) fails if `src/lib.fc` has no code or no public items, installs the latest fastC release (cosign-verified, as in the fastC install docs), type-checks and format-checks `src/lib.fc`, then creates a project with `fastc new`, adds this repository with `fastc add` at the commit under test, and runs `examples/smoke.fc`. It runs on Linux and macOS, on every push and pull request and weekly, so a fastC release that changes the prelude surface breaks this build.
 
 ## License
 

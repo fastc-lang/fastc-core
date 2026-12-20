@@ -1,27 +1,17 @@
-// fastc-core-toml — read-only flat-table TOML parser for fastC.
+// fastc-core-toml: Read-only flat-table TOML lookups.
 //
-// STATUS: no code in this file. `mod toml` is implemented in the fastC
-// compiler's built-in prelude (crates/fastc/src/prelude.rs). This repository
-// will hold the standalone package once the vendor flow lands (fastC#65).
+// STATUS: a facade over the compiler prelude. The implementation is
+// `mod toml` in the fastC compiler's built-in prelude, which every fastC
+// program can already use as `use toml::...;` with no dependency.
+// This package exposes that surface under its own module name so it
+// can be added with `fastc add`, pinned by commit and sha256, and
+// checked in CI against each fastC release. Moving the implementation
+// into this repository is tracked in fastc-lang/fastC#65.
 //
-// Surface:
+//   fastc add https://github.com/fastc-lang/fastc-core-toml --name fastc_core_toml
 //
-//   pub fn find_int(text: raw(u8), key: raw(u8), fallback: i64) -> i64
-//   pub fn find_bool(text: raw(u8), key: raw(u8), fallback: bool) -> bool
-//
-// v1 covers what 80% of real configs need:
-//
-//   port = 8080         <-- find_int(cfg, cstr("port"), 0)
-//   debug = true        <-- find_bool(cfg, cstr("debug"), false)
-//
-// Lookups are scoped to the root table — keys inside [section]
-// headers are correctly skipped. Comments (`# ...` to EOL) are
-// honored. Whitespace + the `=` separator are tolerant.
-//
-// Out of scope until fastc-core/toml graduates to its own
-// vendor package: arrays of tables, inline tables, dotted-key
-// paths, date / time values, multi-line strings, full unicode
-// escape handling, section-scoped lookups (`find_int_in`).
-//
-// Implementation currently in the fastC prelude
-// (crates/fastc/src/prelude.rs `mod toml { ... }`).
+//   mod fastc_core_toml;
+//   use fastc_core_toml::<name>;
+
+pub use toml::find_int;
+pub use toml::find_bool;
