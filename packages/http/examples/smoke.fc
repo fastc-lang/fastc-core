@@ -1,0 +1,17 @@
+// fastc-core-http smoke test. Expects an HTTP server on 127.0.0.1:18080
+// (CI starts `python3 -m http.server`). Exits 0 when it answers 200.
+
+mod fastc_core_http;
+
+use fastc_core_http::get_status;
+use io::print_int;
+
+fn main() -> i32 {
+    let bundle: Caps = caps::init();
+    let status: i32 = get_status(addr(bundle.net_connect), cstr("127.0.0.1"), 18080, cstr("/"));
+    print_int(status);
+    if (status == 200) {
+        return 0;
+    }
+    return 1;
+}

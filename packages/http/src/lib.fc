@@ -1,0 +1,24 @@
+// fastc-core-http: HTTP/1.1 GET status client, gated on CapNetConnect.
+//
+// STATUS: a facade over the compiler prelude. The implementation is
+// `mod http` in the fastC compiler's built-in prelude, which every fastC
+// program can already use as `use http::...;` with no dependency.
+// This package exposes that surface under its own module name so it
+// can be added with `fastc add`, pinned by commit and sha256, and
+// checked in CI against each fastC release. Moving the implementation
+// into this repository is tracked in fastc-lang/fastC#65.
+//
+// Functions that take a capability token are wrappers, not re-exports,
+// so the token appears in this file and `fastc add` reports it.
+//
+//   fastc add https://github.com/fastc-lang/fastc-core-http --name fastc_core_http
+//
+//   mod fastc_core_http;
+//   use fastc_core_http::<name>;
+
+/// GET `path` from `host:port` over plain TCP and return the 3-digit HTTP
+/// status, or -1 on any error. `host` is an IPv4 address or a name the
+/// system resolver knows. No TLS, no redirects, no body.
+pub fn get_status(c: ref(CapNetConnect), host: raw(u8), port: i32, path: raw(u8)) -> i32 {
+    return http::get_status(c, host, port, path);
+}
