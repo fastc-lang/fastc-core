@@ -29,7 +29,7 @@ All twelve are version 0.2.0 previews. None has been through the audit cycle des
 
 ## Adding a package
 
-With a fastC that supports packages in a subdirectory of a repository (fastC main, unreleased; milestone 2.0):
+With a fastC that supports packages in a subdirectory of a repository ([fastc-lang/fastC#368](https://github.com/fastc-lang/fastC/pull/368): fastC main once it merges, unreleased, milestone 2.0; fastC 1.5 does not have it):
 
 ```bash
 fastc add https://github.com/fastc-lang/fastc-core --path packages/json
