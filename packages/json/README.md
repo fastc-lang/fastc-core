@@ -57,7 +57,7 @@ pub fn find_int(text: raw(u8), key: raw(u8), fallback: i64) -> i64
 
 The decoder only extracts top-level integer fields; nested matches are
 skipped. A full decoder is planned
-([fastc-core-json#2](https://github.com/fastc-lang/fastc-core-json/issues/2)).
+([fastc-core#4](https://github.com/fastc-lang/fastc-core/issues/4)).
 No capability is needed.
 
 ## Capabilities

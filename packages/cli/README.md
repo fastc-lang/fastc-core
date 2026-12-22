@@ -51,7 +51,7 @@ pub fn null_arg() -> raw(u8)
 Two flag forms are recognised, `--name=value` and `--name value`; the
 first match wins. Single-dash short flags, positionals and generated
 usage text are not implemented
-([fastc-core-cli#2](https://github.com/fastc-lang/fastc-core-cli/issues/2)).
+([fastc-core#3](https://github.com/fastc-lang/fastc-core/issues/3)).
 No capability is needed: argv is a read-only view of process state.
 
 ## Capabilities
