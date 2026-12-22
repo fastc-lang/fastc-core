@@ -1,0 +1,30 @@
+// fastc-core-uuid: RFC 9562 (RFC 4122) UUIDs: v4 generation, parse, format.
+//
+// STATUS: a facade over the compiler prelude. The implementation is
+// `mod uuid` in the fastC compiler's built-in prelude, which every fastC
+// program can already use as `use uuid::...;` with no dependency.
+// This package exposes that surface under its own module name so it
+// can be added with `fastc add`, pinned by commit and sha256, and
+// checked in CI against each fastC release. Moving the implementation
+// into this repository is tracked in fastc-lang/fastC#65.
+//
+// Functions that take a capability token are wrappers, not re-exports,
+// so the token appears in this file and `fastc add` reports it.
+//
+//   fastc add https://github.com/fastc-lang/fastc-core-uuid --name fastc_core_uuid
+//
+//   mod fastc_core_uuid;
+//   use fastc_core_uuid::<name>;
+
+pub use uuid::nil;
+pub use uuid::is_nil;
+pub use uuid::equal;
+pub use uuid::version;
+pub use uuid::format;
+pub use uuid::parse;
+
+/// A random (version 4) UUID from the operating system's secure random
+/// source. Traps if the platform has none.
+pub fn v4(c: ref(CapRand)) -> Uuid {
+    return uuid::v4(c);
+}

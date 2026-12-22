@@ -1,0 +1,25 @@
+// fastc-core-uuid smoke test. Prints a random v4 UUID and exits 0.
+
+mod fastc_core_uuid;
+
+use fastc_core_uuid::v4;
+use fastc_core_uuid::format;
+use fastc_core_uuid::parse;
+use fastc_core_uuid::version;
+use fastc_core_uuid::equal;
+use fastc_core_uuid::nil;
+use fastc_core_uuid::is_nil;
+
+fn main() -> i32 {
+    let bundle: Caps = caps::init();
+    let u: Uuid = v4(addr(bundle.rand));
+    let s: Str = format(u);
+    str::write_line(addr(s));
+    let other: Uuid = v4(addr(bundle.rand));
+    if let back = unwrap_checked(parse(addr(s))) {
+        if ((version(back) == 4) && (equal(back, u) && (!equal(u, other) && is_nil(nil())))) {
+            return 0;
+        }
+    }
+    return 1;
+}
