@@ -1,0 +1,23 @@
+// fastc-core-cli: Command-line arguments and flag parsing.
+//
+// STATUS: a facade over the compiler prelude. The implementation is
+// `mod cli` in the fastC compiler's built-in prelude, which every fastC
+// program can already use as `use cli::...;` with no dependency.
+// This package exposes that surface under its own module name so it
+// can be added with `fastc add`, pinned by commit and sha256, and
+// checked in CI against each fastC release. Moving the implementation
+// into this repository is tracked in fastc-lang/fastC#65.
+//
+//   fastc add https://github.com/fastc-lang/fastc-core-cli --name fastc_core_cli
+//
+//   mod fastc_core_cli;
+//   use fastc_core_cli::<name>;
+
+pub use cli::null_arg;
+pub use cli::is_null;
+pub use cli::count;
+pub use cli::arg_at;
+pub use cli::program_name;
+pub use cli::has_flag;
+pub use cli::flag_value;
+pub use cli::flag_int;

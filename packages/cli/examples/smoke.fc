@@ -1,0 +1,20 @@
+// fastc-core-cli smoke test. Run with: fastc run -- --count 3 --verbose
+// Exits 0 when the flags were parsed as expected.
+
+mod fastc_core_cli;
+
+use fastc_core_cli::flag_int;
+use fastc_core_cli::has_flag;
+use fastc_core_cli::count;
+use io::println;
+
+fn main() -> i32 {
+    let n: i32 = flag_int(cstr("count"), 1);
+    if (has_flag(cstr("verbose"))) {
+        println(cstr("verbose"));
+    }
+    if ((n == 3) && (has_flag(cstr("verbose")) && (count() == 4))) {
+        return 0;
+    }
+    return 1;
+}
