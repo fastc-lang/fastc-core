@@ -1,0 +1,27 @@
+// fastc-core-json: JSON encoder and top-level integer decoder.
+//
+// STATUS: a facade over the compiler prelude. The implementation is
+// `mod json` in the fastC compiler's built-in prelude, which every fastC
+// program can already use as `use json::...;` with no dependency.
+// This package exposes that surface under its own module name so it
+// can be added with `fastc add`, pinned by commit and sha256, and
+// checked in CI against each fastC release. Moving the implementation
+// into this repository is tracked in fastc-lang/fastC#65.
+//
+//   fastc add https://github.com/fastc-lang/fastc-core-json --name fastc_core_json
+//
+//   mod fastc_core_json;
+//   use fastc_core_json::<name>;
+
+pub use json::new_builder;
+pub use json::obj_start;
+pub use json::obj_end;
+pub use json::arr_start;
+pub use json::arr_end;
+pub use json::key;
+pub use json::str_value;
+pub use json::int_value;
+pub use json::bool_value;
+pub use json::null_value;
+pub use json::release_builder;
+pub use json::find_int;
