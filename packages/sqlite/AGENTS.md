@@ -7,7 +7,7 @@ in the fastC prelude; a program gets it only through `fastc add`.
 ## Canonical idiom
 
 ```bash
-fastc add https://github.com/fastc-lang/fastc-core-sqlite --name sqlite
+fastc add https://github.com/fastc-lang/fastc-core --path packages/sqlite --name sqlite
 fastc run                         # fastC >= 1.5; links sqlite3 via link_libs
 ```
 
@@ -49,6 +49,10 @@ use sqlite::SqlError;
 - Don't copy `Db` / `Stmt` values and use a copy after `close` /
   `finalize`; the contracts only see the copy you pass.
 - Don't expect `ATTACH DATABASE` to work; it is refused on purpose.
+
+## Where this lives
+
+This package is the directory `packages/sqlite` of [fastc-lang/fastc-core](https://github.com/fastc-lang/fastc-core) (one package per directory; formerly the repository `fastc-lang/fastc-core-sqlite`). `fastc add --path` needs fastC main (unreleased); with fastC 1.5 or earlier use a path dependency on a checkout. See the repository's [AGENTS.md](../../AGENTS.md) for how to work in it.
 
 ## License
 

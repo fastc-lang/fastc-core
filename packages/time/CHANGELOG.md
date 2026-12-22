@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Moved to [fastc-lang/fastc-core](https://github.com/fastc-lang/fastc-core) as `packages/time`, with its git history. Add it with `fastc add https://github.com/fastc-lang/fastc-core --path packages/time` (fastC main), or as a path dependency on a checkout with fastC 1.5 and earlier. The `fastc-lang/fastc-core-time` repository is retired. CI and releases are the repository's: release tags are now `time-vX.Y.Z`.
+
 ### Added
 
 - `src/lib.fc` re-exports the fastC prelude's `mod time`, so the package can be added with `fastc add` and imported under its own name: `now`, `now_ms`, `monotonic_ns`, ISO 8601 `format_iso8601`/`parse_iso8601` and `Duration` helpers. This is the first version with code; `fastc.toml` is at 0.2.0 and requires fastC 1.3 or later.
@@ -25,5 +28,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Note: `src/lib.fc` in this tag contained comments only, so the package had no code to vendor. See the correction on the [v0.1.0 release](https://github.com/fastc-lang/fastc-core-time/releases/tag/v0.1.0).
 
-[Unreleased]: https://github.com/fastc-lang/fastc-core-time/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/fastc-lang/fastc-core-time/releases/tag/v0.1.0
+[Unreleased]: https://github.com/fastc-lang/fastc-core/commits/main/packages/time
+[0.1.0]: https://github.com/fastc-lang/fastc-core/tree/da68e682b651e3528b4001b26b70dd2b498cc82f/packages/time (the `v0.1.0` tag of the former fastc-core-time repository)

@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI builds and runs the example against the latest fastC release (cosign-verified) and against fastC main built from source, on Linux and macOS, and fails if `src/lib.fc` has no code.
 
 ### Changed
+- Moved to [fastc-lang/fastc-core](https://github.com/fastc-lang/fastc-core) as `packages/regex`, with its git history. Add it with `fastc add https://github.com/fastc-lang/fastc-core --path packages/regex` (fastC main), or as a path dependency on a checkout with fastC 1.5 and earlier. The `fastc-lang/fastc-core-regex` repository is retired. CI and releases are the repository's: release tags are now `regex-vX.Y.Z`.
 - README corrected: the implementation is `mod regex` in the fastC prelude (since fastC 1.2); this repository is a facade over it.
 
 ## [0.1.0] - 2026-06-06
@@ -19,5 +20,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Preview release with the planned public API documented in the README. This tag contains no code: `src/lib.fc` is comments only (see the correction in the release notes).
 
-[Unreleased]: https://github.com/fastc-lang/fastc-core-regex/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/fastc-lang/fastc-core-regex/releases/tag/v0.1.0
+[Unreleased]: https://github.com/fastc-lang/fastc-core/commits/main/packages/regex
+[0.1.0]: https://github.com/fastc-lang/fastc-core/tree/b842df9ffeb9fcf01bd49899fa5ee91c067ffd18/packages/regex (the `v0.1.0` tag of the former fastc-core-regex repository)

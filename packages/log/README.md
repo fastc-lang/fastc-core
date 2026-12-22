@@ -1,10 +1,12 @@
 # fastc-core-log
 
-[![CI](https://github.com/fastc-lang/fastc-core-log/actions/workflows/ci.yml/badge.svg)](https://github.com/fastc-lang/fastc-core-log/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/fastc-lang/fastc-core-log?sort=semver)](https://github.com/fastc-lang/fastc-core-log/releases) [![License](https://img.shields.io/github/license/fastc-lang/fastc-core-log)](LICENSE)
+[![CI](https://github.com/fastc-lang/fastc-core/actions/workflows/ci.yml/badge.svg)](https://github.com/fastc-lang/fastc-core/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/fastc-lang/fastc-core)](LICENSE)
 
-> **Status: shipped in the fastC prelude; this package is a facade over it.** The implementation is `mod log` in the fastC compiler's built-in prelude (since fastC 1.0), so every fastC program can already `use log::...;` with no dependency. `src/lib.fc` re-exports that surface so the package can be added with `fastc add`, pinned by commit and sha256, and imported under its own name. It has no implementation of its own; moving the code into this repository is tracked in [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65). CI builds and runs the example against the latest fastC release and against fastC main (built from source) on every push and weekly.
+Package `packages/log` of [fastc-core](https://github.com/fastc-lang/fastc-core), the fastC standard library repository (one package per directory). It was the repository `fastc-lang/fastc-core-log` until December 2026; its history is kept here.
+
+> **Status: shipped in the fastC prelude; this package is a facade over it.** The implementation is `mod log` in the fastC compiler's built-in prelude (since fastC 1.0), so every fastC program can already `use log::...;` with no dependency. `src/lib.fc` re-exports that surface so the package can be added with `fastc add`, pinned by commit and sha256, and imported under its own name. It has no implementation of its own; moving the code into this package is tracked in [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65). CI builds and runs the example against the latest fastC release and against fastC main (built from source) on every push and weekly.
 >
-> *Correction (2026-12-20): up to and including the `v0.1.0` tag, `src/lib.fc` in this repository was comments only, and an earlier README described the package as not implemented or as shipping from this repository. 0.2.0 is the first version with code.*
+> *Correction (2026-12-20): up to and including the `v0.1.0` tag, `src/lib.fc` in the former `fastc-lang/fastc-core-log` repository was comments only, and an earlier README described the package as not implemented or as shipping from that repository. 0.2.0 is the first version with code.*
 
 Leveled, structured logging to stdout for [fastC](https://github.com/fastc-lang/fastC).
 
@@ -19,8 +21,10 @@ use log::<name>;
 **As a package.** Pins the code you depend on and shows its capabilities at `fastc add` time:
 
 ```bash
-fastc add https://github.com/fastc-lang/fastc-core-log --name fastc_core_log
+fastc add https://github.com/fastc-lang/fastc-core --path packages/log --name fastc_core_log
 ```
+
+`--path` (or the URL form `https://github.com/fastc-lang/fastc-core#packages/log`) needs a fastC that can add a package from a subdirectory of a repository: fastC main, unreleased (milestone 2.0). With fastC 1.5 or earlier, clone [fastc-core](https://github.com/fastc-lang/fastc-core) and use a path dependency instead: `fastc_core_log = { path = "../fastc-core/packages/log" }` under `[dependencies]`.
 
 ```c
 mod fastc_core_log;
@@ -80,13 +84,14 @@ fn main() -> i32 {
 
 ## CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) fails if `src/lib.fc` has no code or no public items, installs fastC (the latest release, cosign-verified as in the fastC install docs, and in a second job fastC main built from source), type-checks and format-checks `src/lib.fc`, then creates a project with `fastc new`, adds this repository with `fastc add` at the commit under test, and runs `examples/smoke.fc`. It runs on Linux and macOS, on every push and pull request and weekly, so a change to the prelude surface breaks this build on fastC main before it ships in a release.
+The repository's [CI](../../.github/workflows/ci.yml) runs [`scripts/ci-package.sh log`](../../scripts/ci-package.sh) on Linux and macOS, against the latest fastC release (cosign-verified, as in the fastC install docs) and against fastC main built from source, on every push and pull request and weekly. It fails if `src/lib.fc` has no code or no public items, type-checks and format-checks `src/lib.fc` and the example, then creates a project with `fastc new`, adds this package at the commit under test (`fastc add --path packages/log` where the compiler supports it, a path dependency otherwise) and runs the example, checking its output.
 
 ## Releasing
 
-1. Update `CHANGELOG.md`: move the `[Unreleased]` entries under a new `## [X.Y.Z] - YYYY-MM-DD` heading, and bump `version` in `fastc.toml`.
-2. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-3. [`.github/workflows/release.yml`](.github/workflows/release.yml) creates the GitHub Release with that changelog section as its notes. It fails if the section is missing.
+1. In [CHANGELOG.md](CHANGELOG.md), move the `[Unreleased]` entries under a new `## [X.Y.Z] - YYYY-MM-DD` heading, and set `version` in `fastc.toml` to `X.Y.Z`.
+2. Tag the commit on `main` and push: `git tag log-vX.Y.Z && git push origin log-vX.Y.Z`.
+
+The repository's [release workflow](../../.github/workflows/release.yml) then creates the GitHub Release `log-vX.Y.Z` with that changelog section as its notes. It fails if `fastc.toml` has another version or CHANGELOG.md has no section for it.
 
 ## License
 

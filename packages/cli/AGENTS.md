@@ -5,7 +5,7 @@
 ## For agents
 
 - In a plain fastC program, use the prelude directly: `use cli::<name>;`. No dependency is needed.
-- If the project depends on this package, import it as a module: `mod fastc_core_cli;` then `use fastc_core_cli::<name>;`. Add it with `fastc add https://github.com/fastc-lang/fastc-core-cli --name fastc_core_cli`.
+- If the project depends on this package, import it as a module: `mod fastc_core_cli;` then `use fastc_core_cli::<name>;`. Add it with `fastc add https://github.com/fastc-lang/fastc-core --path packages/cli --name fastc_core_cli`.
 - Never name the dependency or module `cli`; it collides with the prelude module.
 - The API is in README.md and matches the prelude exactly; do not invent functions that are not listed.
 
@@ -13,7 +13,11 @@
 
 - Don't fabricate `Cap*` tokens: the compiler rejects them outside `mod caps`.
 - Don't write `mod fastc-core-cli;` (hyphens are not allowed in module names).
-- Don't describe this repository as an independent implementation; it is a facade.
+- Don't describe this package as an independent implementation; it is a facade.
+
+## Where this lives
+
+This package is the directory `packages/cli` of [fastc-lang/fastc-core](https://github.com/fastc-lang/fastc-core) (one package per directory; formerly the repository `fastc-lang/fastc-core-cli`). `fastc add --path` needs fastC main (unreleased); with fastC 1.5 or earlier use a path dependency on a checkout. See the repository's [AGENTS.md](../../AGENTS.md) for how to work in it.
 
 ## License
 

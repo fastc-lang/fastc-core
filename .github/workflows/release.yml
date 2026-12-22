@@ -1,0 +1,61 @@
+name: Release
+
+# Push a tag `<package>-v<X.Y.Z>` (for example `json-v0.3.0`) to publish a
+# GitHub Release of one package. The notes are the matching "## [X.Y.Z]"
+# section of packages/<package>/CHANGELOG.md, and the tag must match the
+# `version` in packages/<package>/fastc.toml.
+on:
+  push:
+    tags: ["*-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Extract release notes from the package's CHANGELOG.md
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          package="${TAG%-v*}"
+          version="${TAG##*-v}"
+          dir="packages/$package"
+          if [ ! -f "$dir/fastc.toml" ]; then
+            echo "::error::tag $TAG names package '$package', but $dir/fastc.toml does not exist"
+            exit 1
+          fi
+          if ! grep -qE "^version = \"${version}\"" "$dir/fastc.toml"; then
+            echo "::error::$dir/fastc.toml does not have version = \"$version\""
+            exit 1
+          fi
+          awk -v v="$version" '
+            /^## \[/ { if (found) exit; if (index($0, "[" v "]")) { found=1; next } }
+            found && /^\[[^]]+\]: / { exit }
+            found { print }
+          ' "$dir/CHANGELOG.md" > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::$dir/CHANGELOG.md has no '## [$version]' section"
+            exit 1
+          fi
+
+      - name: Create or update the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          prerelease=""
+          case "$TAG" in *-v*-*) prerelease="--prerelease" ;; esac
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" --title "$TAG" --notes-file notes.md --verify-tag $prerelease
+          fi

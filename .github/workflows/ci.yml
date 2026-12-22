@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Weekly, so a fastC release that changes the prelude surface shows up here.
+  # Weekly, so a fastC release or a change on fastC main that breaks a
+  # package (or changes a prelude surface a facade re-exports) shows up here.
   schedule:
     - cron: "17 6 * * 1"
   workflow_dispatch:
@@ -13,40 +14,23 @@ permissions:
   contents: read
 
 jobs:
-  # fastc-lang/fastC#65: a package whose src/lib.fc is only comments
-  # must not pass CI.
-  lib-has-code:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          persist-credentials: false
-      - name: src/lib.fc contains code, not only comments
-        run: |
-          code=$(grep -cvE '^[[:space:]]*((//|/\*|\*).*)?$' src/lib.fc || true)
-          pub=$(grep -cE '^[[:space:]]*pub[[:space:]]+(fn|use|struct|enum)[[:space:]]' src/lib.fc || true)
-          echo "src/lib.fc: $code code lines, $pub public items"
-          if [ "$code" -eq 0 ] || [ "$pub" -eq 0 ]; then
-            echo "::error file=src/lib.fc::src/lib.fc has no code or no public items; this package would vendor nothing"
-            exit 1
-          fi
-
-  build:
+  packages:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
         # `release`: the latest fastC release, as users install it.
         # `main`: fastC main built from source, so a change on main that
-        # breaks this package shows up before it ships in a release.
+        # breaks a package shows up before it ships in a release.
         fastc: [release, main]
-    name: build (${{ matrix.os }}, fastC ${{ matrix.fastc }})
+    name: packages (${{ matrix.os }}, fastC ${{ matrix.fastc }})
     runs-on: ${{ matrix.os }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # `fastc add file://...` clones this checkout at the commit under test.
           fetch-depth: 0
           persist-credentials: false
 
@@ -100,23 +84,42 @@ jobs:
           echo "Installed fastC $tag ($asset)"
 
       - name: fastc version
-        run: fastc --version
-
-      - name: Type-check and format-check src/lib.fc and the example
         run: |
-          fastc check src/lib.fc
-          fastc fmt --check src/lib.fc
-          fastc fmt --check examples/smoke.fc
+          fastc --version
+          if fastc add --help | grep -q -- '--path'; then
+            echo "fastc add --path: packages are added from this repository by subdirectory"
+          else
+            echo "fastc add has no --path: packages are added as path dependencies"
+          fi
 
+      # sqlite links the system library; macOS ships it.
+      - name: Install libsqlite3
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q libsqlite3-dev
 
-      - name: fastc add this package into a new project and run the example
+      # The http package's example asks a local server for `/`.
+      - name: Start a local HTTP server for the http example
         run: |
-          set -euo pipefail
-          rev=$(git rev-parse HEAD)
-          cd "$RUNNER_TEMP"
-          fastc new consumer
-          cd consumer
-          fastc add "file://$GITHUB_WORKSPACE" --rev "$rev" --name fastc_core_uuid --yes
-          cp "$GITHUB_WORKSPACE/examples/smoke.fc" src/main.fc
-          fastc run | tee out.txt
+          python3 -m http.server 18080 --bind 127.0.0.1 > /dev/null 2>&1 &
+          for i in 1 2 3 4 5 6 7 8 9 10; do curl -fs http://127.0.0.1:18080/ > /dev/null && break; sleep 1; done
 
+      - name: Check, add and run every package
+        run: |
+          set -uo pipefail
+          failed=()
+          for dir in packages/*/; do
+            name=$(basename "$dir")
+            echo "::group::packages/$name"
+            if scripts/ci-package.sh "$name"; then
+              echo "::endgroup::"
+            else
+              echo "::endgroup::"
+              echo "::error::packages/$name failed (fastC ${{ matrix.fastc }}, ${{ matrix.os }})"
+              failed+=("$name")
+            fi
+          done
+          if [ "${#failed[@]}" -gt 0 ]; then
+            echo "Failed: ${failed[*]}"
+            exit 1
+          fi
+          echo "All packages passed."

@@ -1,6 +1,8 @@
 # fastc-core-sqlite
 
-[![CI](https://github.com/fastc-lang/fastc-core-sqlite/actions/workflows/ci.yml/badge.svg)](https://github.com/fastc-lang/fastc-core-sqlite/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/fastc-lang/fastc-core-sqlite?sort=semver)](https://github.com/fastc-lang/fastc-core-sqlite/releases) [![License](https://img.shields.io/github/license/fastc-lang/fastc-core-sqlite)](LICENSE)
+[![CI](https://github.com/fastc-lang/fastc-core/actions/workflows/ci.yml/badge.svg)](https://github.com/fastc-lang/fastc-core/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/fastc-lang/fastc-core)](LICENSE)
+
+Package `packages/sqlite` of [fastc-core](https://github.com/fastc-lang/fastc-core), the fastC standard library repository (one package per directory). It was the repository `fastc-lang/fastc-core-sqlite` until December 2026; its history is kept here.
 
 > **Status: installable (preview, 0.2.0).** `src/lib.fc` is a real package: FFI bindings to the system libsqlite3 with a safe, contract-checked layer on top. Add it with `fastc add`; it is not part of the compiler prelude. CI builds and runs it against the latest fastC release and against fastC main (built from source) on every push and weekly. It has not been through the fastc-core audit cycle yet, and the API may change before 1.0.
 >
@@ -19,8 +21,10 @@
 ## Install
 
 ```bash
-fastc add https://github.com/fastc-lang/fastc-core-sqlite --name sqlite
+fastc add https://github.com/fastc-lang/fastc-core --path packages/sqlite --name sqlite
 ```
+
+`--path` (or the URL form `https://github.com/fastc-lang/fastc-core#packages/sqlite`) needs a fastC that can add a package from a subdirectory of a repository: fastC main, unreleased (milestone 2.0). With fastC 1.5 or earlier, clone [fastc-core](https://github.com/fastc-lang/fastc-core) and use a path dependency instead: `sqlite = { path = "../fastc-core/packages/sqlite" }` under `[dependencies]`.
 
 `--name sqlite` sets the module name you import (`mod sqlite;`). Without
 it the module is `mod fastc_core_sqlite;`.
@@ -142,13 +146,7 @@ cd tests/api && fastc run --cflags=-lsqlite3       # 49 checks; exit code = fail
 cd tests/contracts && fastc run --cflags=-lsqlite3 -- column-before-step   # must abort
 ```
 
-CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) installs the
-latest fastC release (cosign-verified), and in a second job builds fastC
-main from source so a compiler change that breaks this package shows up
-before it ships. Each job checks that `src/lib.fc` has code,
-type-checks and format-checks it, runs both test programs, and builds and
-runs `examples/quickstart.fc` in a fresh project made with `fastc new` and
-`fastc add`.
+The repository's [CI](../../.github/workflows/ci.yml) runs [`scripts/ci-package.sh sqlite`](../../scripts/ci-package.sh) on Linux and macOS, against the latest fastC release (cosign-verified, as in the fastC install docs) and against fastC main built from source, on every push and pull request and weekly. It fails if `src/lib.fc` has no code or no public items, type-checks and format-checks `src/lib.fc` and the example, then creates a project with `fastc new`, adds this package at the commit under test (`fastc add --path packages/sqlite` where the compiler supports it, a path dependency otherwise) and runs the example, checking its output. For this package it also installs libsqlite3 and runs both test programs.
 
 ## Implementation notes
 
@@ -162,9 +160,10 @@ runs `examples/quickstart.fc` in a fresh project made with `fastc new` and
 
 ## Releasing
 
-1. Update `CHANGELOG.md`: move the `[Unreleased]` entries under a new `## [X.Y.Z] - YYYY-MM-DD` heading, and bump `version` in `fastc.toml`.
-2. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-3. [`.github/workflows/release.yml`](.github/workflows/release.yml) creates the GitHub Release with that changelog section as its notes. It fails if the section is missing.
+1. In [CHANGELOG.md](CHANGELOG.md), move the `[Unreleased]` entries under a new `## [X.Y.Z] - YYYY-MM-DD` heading, and set `version` in `fastc.toml` to `X.Y.Z`.
+2. Tag the commit on `main` and push: `git tag sqlite-vX.Y.Z && git push origin sqlite-vX.Y.Z`.
+
+The repository's [release workflow](../../.github/workflows/release.yml) then creates the GitHub Release `sqlite-vX.Y.Z` with that changelog section as its notes. It fails if `fastc.toml` has another version or CHANGELOG.md has no section for it.
 
 ## License
 

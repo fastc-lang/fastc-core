@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Moved to [fastc-lang/fastc-core](https://github.com/fastc-lang/fastc-core) as `packages/crypto-primitives`, with its git history. Add it with `fastc add https://github.com/fastc-lang/fastc-core --path packages/crypto-primitives` (fastC main), or as a path dependency on a checkout with fastC 1.5 and earlier. The `fastc-lang/fastc-core-crypto-primitives` repository is retired. CI and releases are the repository's: release tags are now `crypto-primitives-vX.Y.Z`.
+
 ### Added
 
 - `src/lib.fc` re-exports the fastC prelude's `mod crypto`, so the package can be added with `fastc add` and imported under its own name: SHA-256 (one-shot and streaming), HMAC-SHA-256, constant-time compare and secure random bytes. This is the first version with code; `fastc.toml` is at 0.2.0 and requires fastC 1.3 or later.
@@ -25,5 +28,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Note: `src/lib.fc` in this tag contained comments only, so the package had no code to vendor. See the correction on the [v0.1.0 release](https://github.com/fastc-lang/fastc-core-crypto-primitives/releases/tag/v0.1.0).
 
-[Unreleased]: https://github.com/fastc-lang/fastc-core-crypto-primitives/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/fastc-lang/fastc-core-crypto-primitives/releases/tag/v0.1.0
+[Unreleased]: https://github.com/fastc-lang/fastc-core/commits/main/packages/crypto-primitives
+[0.1.0]: https://github.com/fastc-lang/fastc-core/tree/e5983e9109fb98df60d0a8e7707bddef0e2d5d0d/packages/crypto-primitives (the `v0.1.0` tag of the former fastc-core-crypto-primitives repository)

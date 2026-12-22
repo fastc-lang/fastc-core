@@ -5,7 +5,7 @@
 ## For agents
 
 - In a plain fastC program, use the prelude directly: `use csv::<name>;`. No dependency is needed.
-- If the project depends on this package, import it as a module: `mod fastc_core_csv;` then `use fastc_core_csv::<name>;`. Add it with `fastc add https://github.com/fastc-lang/fastc-core-csv --name fastc_core_csv`.
+- If the project depends on this package, import it as a module: `mod fastc_core_csv;` then `use fastc_core_csv::<name>;`. Add it with `fastc add https://github.com/fastc-lang/fastc-core --path packages/csv --name fastc_core_csv`.
 - Never name the dependency or module `csv`; it collides with the prelude module.
 - `CsvReader`, `CsvError` and `CsvErrorKind` are prelude types: use them by name with no import (variants are written `CsvErrorKind_UnterminatedQuote` and so on).
 - `mod csv` is in the prelude since fastC 1.5; older compilers do not have it.
@@ -15,7 +15,11 @@
 
 - Don't fabricate `Cap*` tokens: the compiler rejects them outside `mod caps`.
 - Don't write `mod fastc-core-csv;` (hyphens are not allowed in module names).
-- Don't describe this repository as an independent implementation; it is a facade.
+- Don't describe this package as an independent implementation; it is a facade.
+
+## Where this lives
+
+This package is the directory `packages/csv` of [fastc-lang/fastc-core](https://github.com/fastc-lang/fastc-core) (one package per directory; formerly the repository `fastc-lang/fastc-core-csv`). `fastc add --path` needs fastC main (unreleased); with fastC 1.5 or earlier use a path dependency on a checkout. See the repository's [AGENTS.md](../../AGENTS.md) for how to work in it.
 
 ## License
 
