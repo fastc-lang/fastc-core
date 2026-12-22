@@ -1,0 +1,17 @@
+// fastc-core-toml: Read-only flat-table TOML lookups.
+//
+// STATUS: a facade over the compiler prelude. The implementation is
+// `mod toml` in the fastC compiler's built-in prelude, which every fastC
+// program can already use as `use toml::...;` with no dependency.
+// This package exposes that surface under its own module name so it
+// can be added with `fastc add`, pinned by commit and sha256, and
+// checked in CI against each fastC release. Moving the implementation
+// into this repository is tracked in fastc-lang/fastC#65.
+//
+//   fastc add https://github.com/fastc-lang/fastc-core-toml --name fastc_core_toml
+//
+//   mod fastc_core_toml;
+//   use fastc_core_toml::<name>;
+
+pub use toml::find_int;
+pub use toml::find_bool;
