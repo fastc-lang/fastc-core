@@ -11,7 +11,7 @@
 // Functions that take a capability token are wrappers, not re-exports,
 // so the token appears in this file and `fastc add` reports it.
 //
-//   fastc add https://github.com/fastc-lang/fastc-core-http --name fastc_core_http
+//   fastc add https://github.com/fastc-lang/fastc-core --path packages/http --name fastc_core_http
 //
 //   mod fastc_core_http;
 //   use fastc_core_http::<name>;

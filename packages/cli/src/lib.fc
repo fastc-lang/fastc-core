@@ -8,7 +8,7 @@
 // checked in CI against each fastC release. Moving the implementation
 // into this repository is tracked in fastc-lang/fastC#65.
 //
-//   fastc add https://github.com/fastc-lang/fastc-core-cli --name fastc_core_cli
+//   fastc add https://github.com/fastc-lang/fastc-core --path packages/cli --name fastc_core_cli
 //
 //   mod fastc_core_cli;
 //   use fastc_core_cli::<name>;

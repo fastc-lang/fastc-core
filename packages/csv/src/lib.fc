@@ -11,7 +11,7 @@
 // The types `CsvReader`, `CsvError` and `CsvErrorKind` are prelude
 // types, usable by name without an import.
 //
-//   fastc add https://github.com/fastc-lang/fastc-core-csv --name fastc_core_csv
+//   fastc add https://github.com/fastc-lang/fastc-core --path packages/csv --name fastc_core_csv
 //
 //   mod fastc_core_csv;
 //   use fastc_core_csv::<name>;

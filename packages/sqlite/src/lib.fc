@@ -19,7 +19,7 @@
 // and sorts stay off the disk. SQLite's `load_extension()` SQL function
 // is off by default and this module never turns it on.
 //
-// Usage (after `fastc add https://github.com/fastc-lang/fastc-core-sqlite --name sqlite`):
+// Usage (after `fastc add https://github.com/fastc-lang/fastc-core --path packages/sqlite --name sqlite`):
 //
 //   mod sqlite;
 //   use sqlite::Db;

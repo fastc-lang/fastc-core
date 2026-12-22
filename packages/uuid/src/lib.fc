@@ -11,7 +11,7 @@
 // Functions that take a capability token are wrappers, not re-exports,
 // so the token appears in this file and `fastc add` reports it.
 //
-//   fastc add https://github.com/fastc-lang/fastc-core-uuid --name fastc_core_uuid
+//   fastc add https://github.com/fastc-lang/fastc-core --path packages/uuid --name fastc_core_uuid
 //
 //   mod fastc_core_uuid;
 //   use fastc_core_uuid::<name>;

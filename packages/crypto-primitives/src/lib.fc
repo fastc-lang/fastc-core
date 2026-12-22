@@ -11,7 +11,7 @@
 // Functions that take a capability token are wrappers, not re-exports,
 // so the token appears in this file and `fastc add` reports it.
 //
-//   fastc add https://github.com/fastc-lang/fastc-core-crypto-primitives --name fastc_core_crypto_primitives
+//   fastc add https://github.com/fastc-lang/fastc-core --path packages/crypto-primitives --name fastc_core_crypto_primitives
 //
 //   mod fastc_core_crypto_primitives;
 //   use fastc_core_crypto_primitives::<name>;

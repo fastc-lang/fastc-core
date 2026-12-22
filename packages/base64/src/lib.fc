@@ -8,7 +8,7 @@
 // checked in CI against each fastC release. Moving the implementation
 // into this repository is tracked in fastc-lang/fastC#65.
 //
-//   fastc add https://github.com/fastc-lang/fastc-core-base64 --name fastc_core_base64
+//   fastc add https://github.com/fastc-lang/fastc-core --path packages/base64 --name fastc_core_base64
 //
 //   mod fastc_core_base64;
 //   use fastc_core_base64::<name>;

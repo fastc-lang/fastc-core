@@ -8,7 +8,7 @@
 // checked in CI against each fastC release. Moving the implementation
 // into this repository is tracked in fastc-lang/fastC#65.
 //
-//   fastc add https://github.com/fastc-lang/fastc-core-log --name fastc_core_log
+//   fastc add https://github.com/fastc-lang/fastc-core --path packages/log --name fastc_core_log
 //
 //   mod fastc_core_log;
 //   use fastc_core_log::<name>;

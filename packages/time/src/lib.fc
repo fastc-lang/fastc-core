@@ -11,7 +11,7 @@
 // Functions that take a capability token are wrappers, not re-exports,
 // so the token appears in this file and `fastc add` reports it.
 //
-//   fastc add https://github.com/fastc-lang/fastc-core-time --name fastc_core_time
+//   fastc add https://github.com/fastc-lang/fastc-core --path packages/time --name fastc_core_time
 //
 //   mod fastc_core_time;
 //   use fastc_core_time::<name>;

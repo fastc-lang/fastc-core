@@ -1,6 +1,6 @@
 // fastc-core-sqlite quickstart. In a project created with `fastc new`:
 //
-//   fastc add https://github.com/fastc-lang/fastc-core-sqlite --name sqlite
+//   fastc add https://github.com/fastc-lang/fastc-core --path packages/sqlite --name sqlite
 //   cp quickstart.fc src/main.fc
 //   fastc run --cflags=-lsqlite3
 //
