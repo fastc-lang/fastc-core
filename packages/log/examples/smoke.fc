@@ -1,0 +1,16 @@
+// fastc-core-log smoke test. Prints two lines and exits 0.
+
+mod fastc_core_log;
+
+use fastc_core_log::info;
+use fastc_core_log::warn;
+use fastc_core_log::kv_int;
+use fastc_core_log::kv_str;
+
+fn main() -> i32 {
+    kv_str(cstr("user"), cstr("alice"));
+    kv_int(cstr("requests"), 42);
+    info(cstr("hourly stats"));
+    warn(cstr("disk 91% full"));
+    return 0;
+}

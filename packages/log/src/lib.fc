@@ -1,0 +1,25 @@
+// fastc-core-log: Leveled, structured logging to stdout.
+//
+// STATUS: a facade over the compiler prelude. The implementation is
+// `mod log` in the fastC compiler's built-in prelude, which every fastC
+// program can already use as `use log::...;` with no dependency.
+// This package exposes that surface under its own module name so it
+// can be added with `fastc add`, pinned by commit and sha256, and
+// checked in CI against each fastC release. Moving the implementation
+// into this repository is tracked in fastc-lang/fastC#65.
+//
+//   fastc add https://github.com/fastc-lang/fastc-core-log --name fastc_core_log
+//
+//   mod fastc_core_log;
+//   use fastc_core_log::<name>;
+
+pub use log::level_debug;
+pub use log::level_info;
+pub use log::level_warn;
+pub use log::level_error;
+pub use log::debug;
+pub use log::info;
+pub use log::warn;
+pub use log::error;
+pub use log::kv_int;
+pub use log::kv_str;
