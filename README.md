@@ -90,7 +90,7 @@ Until December 2026 each package lived in its own repository, `fastc-lang/fastc-
 
 ## Contributing, security, license
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): outside contributions open after the fastC 2.0 release; issues and design notes are welcome now.
+- [CONTRIBUTING.md](CONTRIBUTING.md): outside pull requests are welcome now; start with a `good first issue` and comment to claim it.
 - [SECURITY.md](SECURITY.md): report vulnerabilities privately.
 - [AGENTS.md](AGENTS.md): for coding agents working in this repository.
 - MIT, see [LICENSE](LICENSE). Each package directory carries the same LICENSE, so a fetched package is complete on its own.
