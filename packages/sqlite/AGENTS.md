@@ -26,7 +26,8 @@ use sqlite::SqlError;
 
 - Inspect every `res` with `if let ok(v) = r { ... }` / `if let err(e) = r { ... }`.
   `sqlite::last_message(addr(db))` gives the detailed error text.
-- Call `column_*` only after `step` returned `ok(true)`, with
+- `column_count` and `column_name` are available before `step`. Dispose
+  each name with `str::dispose`. Read column values only after `step` returned `ok(true)`, with
   `0 <= col < column_count`. Anything else is a contract violation and
   aborts the program.
 - `column_text` and `column_blob` return copies the caller owns

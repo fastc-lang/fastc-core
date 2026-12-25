@@ -41,17 +41,19 @@
 // a function's `@requires`: a caller that breaks one still traps with a
 // contract violation, which is what the misuse tests check.
 
+type Ptr = rawm(u8);
+
 extern "C" {
-    unsafe fn sqlite3_open_v2(filename: rawm(u8), db: mref(rawm(u8)), flags: i32, vfs: raw(u8)) -> i32;
+    unsafe fn sqlite3_open_v2(path: Ptr, db: mref(Ptr), flags: i32, vfs: raw(u8)) -> i32;
     unsafe fn sqlite3_close_v2(db: rawm(u8)) -> i32;
     unsafe fn sqlite3_extended_result_codes(db: rawm(u8), onoff: i32) -> i32;
     unsafe fn sqlite3_limit(db: rawm(u8), id: i32, new_val: i32) -> i32;
-    unsafe fn sqlite3_exec(db: rawm(u8), sql: raw(u8), callback: rawm(u8), arg: rawm(u8), errmsg: rawm(u8)) -> i32;
+    unsafe fn sqlite3_exec(db: Ptr, sql: raw(u8), callback: Ptr, arg: Ptr, errmsg: Ptr) -> i32;
     unsafe fn sqlite3_errmsg(db: rawm(u8)) -> raw(u8);
     unsafe fn sqlite3_errstr(code: i32) -> raw(u8);
     unsafe fn sqlite3_changes64(db: rawm(u8)) -> i64;
     unsafe fn sqlite3_last_insert_rowid(db: rawm(u8)) -> i64;
-    unsafe fn sqlite3_prepare_v2(db: rawm(u8), sql: raw(u8), n: i32, stmt: mref(rawm(u8)), tail: rawm(u8)) -> i32;
+    unsafe fn sqlite3_prepare_v2(db: Ptr, sql: raw(u8), n: i32, stmt: mref(Ptr), tail: Ptr) -> i32;
     unsafe fn sqlite3_finalize(stmt: rawm(u8)) -> i32;
     unsafe fn sqlite3_reset(stmt: rawm(u8)) -> i32;
     unsafe fn sqlite3_clear_bindings(stmt: rawm(u8)) -> i32;
@@ -65,11 +67,12 @@ extern "C" {
     // fastC cannot form a function-pointer constant from an integer, so
     // the slot is declared `isize`; every fastC target passes pointers
     // and pointer-sized integers the same way.
-    unsafe fn sqlite3_bind_text(stmt: rawm(u8), index: i32, text: rawm(u8), n: i32, destructor: isize) -> i32;
-    unsafe fn sqlite3_bind_blob(stmt: rawm(u8), index: i32, data: rawm(u8), n: i32, destructor: isize) -> i32;
+    unsafe fn sqlite3_bind_text(stmt: Ptr, index: i32, text: Ptr, n: i32, destructor: isize) -> i32;
+    unsafe fn sqlite3_bind_blob(stmt: Ptr, index: i32, data: Ptr, n: i32, destructor: isize) -> i32;
     unsafe fn sqlite3_bind_zeroblob(stmt: rawm(u8), index: i32, n: i32) -> i32;
     unsafe fn sqlite3_bind_parameter_count(stmt: rawm(u8)) -> i32;
     unsafe fn sqlite3_column_count(stmt: rawm(u8)) -> i32;
+    unsafe fn sqlite3_column_name(stmt: rawm(u8), col: i32) -> raw(u8);
     unsafe fn sqlite3_column_type(stmt: rawm(u8), col: i32) -> i32;
     unsafe fn sqlite3_column_int64(stmt: rawm(u8), col: i32) -> i64;
     unsafe fn sqlite3_column_double(stmt: rawm(u8), col: i32) -> f64;
@@ -78,6 +81,8 @@ extern "C" {
     unsafe fn sqlite3_column_bytes(stmt: rawm(u8), col: i32) -> i32;
     unsafe fn fc_rawm_null() -> rawm(u8);
     unsafe fn fc_raw_null() -> raw(u8);
+    // The runtime accepts const uint8_t*; passing a mutable pointer adds const in C.
+    unsafe fn fc_raw_is_null(p: rawm(u8)) -> bool;
 }
 
 // An open database connection. `open` is false once `close` ran.
@@ -243,7 +248,8 @@ pub fn open_memory() -> res(Db, SqlError) {
     if let ok(db) = r {
         let rc2: i32 = 0;
         unsafe {
-            rc2 = sqlite3_exec(db.handle, cstr("PRAGMA temp_store = MEMORY"), null_mut(), null_mut(), null_mut());
+            let sql: raw(u8) = cstr("PRAGMA temp_store = MEMORY");
+            rc2 = sqlite3_exec(db.handle, sql, null_mut(), null_mut(), null_mut());
         }
         if (rc2 != rc_ok()) {
             unsafe {
@@ -308,7 +314,8 @@ pub fn last_insert_rowid(db: ref(Db)) -> i64 {
 
 /// Compile the first statement in `sql`. Text after the first statement
 /// is ignored. Use `?` placeholders for values and the `bind_*`
-/// functions to supply them.
+/// functions to supply them. Empty, whitespace-only and comment-only
+/// input returns SQLITE_ERROR (1) because there is no statement to run.
 @requires(deref(db).open)
 @purity(io)
 pub fn prepare(db: ref(Db), sql: raw(u8)) -> res(Stmt, SqlError) {
@@ -325,6 +332,9 @@ pub fn prepare(db: ref(Db), sql: raw(u8)) -> res(Stmt, SqlError) {
     }
     let n: i32 = 0;
     unsafe {
+        if (fc_raw_is_null(handle)) {
+            return err(fail(1));
+        }
         n = sqlite3_column_count(handle);
     }
     return ok(Stmt { handle: handle, live: true, has_row: false, ncols: n });
@@ -445,7 +455,8 @@ pub fn bind_text(s: mref(Stmt), index: i32, v: ref(Str)) -> res(bool, SqlError) 
         return bind_result(rc);
     }
     unsafe {
-        rc = sqlite3_bind_text(deref(s).handle, index, (deref(v)).data.data, cast(i32, n), transient());
+        let text: rawm(u8) = (deref(v)).data.data;
+        rc = sqlite3_bind_text(deref(s).handle, index, text, cast(i32, n), transient());
     }
     return bind_result(rc);
 }
@@ -503,6 +514,22 @@ pub fn step(s: mref(Stmt)) -> res(bool, SqlError) {
 @ensures(result >= 0)
 pub fn column_count(s: ref(Stmt)) -> i32 {
     return deref(s).ncols;
+}
+
+/// The name of result column `col` (0-based), including any AS alias.
+/// Available before step. The caller owns the copy. A NULL name from
+/// SQLite (out of memory) yields an empty string.
+@panics(no_explicit)
+@requires(deref(s).live)
+@requires((col >= 0) && (col < deref(s).ncols))
+pub fn column_name(s: ref(Stmt), col: i32) -> Str {
+    unsafe {
+        let name: raw(u8) = sqlite3_column_name(deref(s).handle, col);
+        if (cli::is_null(name)) {
+            return str::from_cstr(cstr(""));
+        }
+        return str::from_cstr(name);
+    }
 }
 
 /// The storage class of column `col` (0-based) in the current row:
