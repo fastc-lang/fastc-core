@@ -63,11 +63,25 @@ mod fastc_core_toml;
 use fastc_core_toml::find_int;
 use fastc_core_toml::find_bool;
 
+fn print_setting(label: raw(u8), value: i64) -> void {
+    let line: Str = str::from_cstr(label);
+    str::push_i64(addrm(line), value);
+    str::write_line(addr(line));
+    str::dispose(addrm(line));
+}
+
 fn main() -> i32 {
     let cfg: raw(u8) = cstr("# service\nport = 8080\ndebug = true\n\n[db]\nport = 5432\n");
     let port: i64 = find_int(cfg, cstr("port"), cast(i64, -1));
     let debug: bool = find_bool(cfg, cstr("debug"), false);
     let missing: i64 = find_int(cfg, cstr("timeout"), cast(i64, 30));
+    print_setting(cstr("port="), port);
+    if (debug) {
+        io::println(cstr("debug=true"));
+    } else {
+        io::println(cstr("debug=false"));
+    }
+    print_setting(cstr("timeout="), missing);
     if ((port == cast(i64, 8080)) && (debug && (missing == cast(i64, 30)))) {
         return 0;
     }

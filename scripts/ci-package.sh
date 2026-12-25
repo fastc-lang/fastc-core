@@ -31,16 +31,20 @@ run_args=()
 cflags=()
 expect_lines=()   # each must be a whole line of the output
 expect_substr=""  # must appear somewhere in the output
+expect_regex=""   # a whole line must match this extended regular expression
 case "$name" in
   base64) expect_lines=('ZmFzdEMgdjEuMA==') ;;
   cli) run_args=(-- --count 3 --verbose); expect_lines=('verbose') ;;
   crypto-primitives) expect_lines=('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad') ;;
   csv) expect_substr='nuts, hex;30' ;;
   http) expect_lines=('200') ;;
-  json) expect_lines=('{"id":42,"name":"alice","ok":true}') ;;
+  json) expect_lines=('{"id":42,"big":5000000000,"name":"alice","ok":true}') ;;
   log) expect_lines=('user="alice" requests=42 [INFO] hourly stats' '[WARN] disk 91% full') ;;
+  regex) expect_lines=('66 at 6..8' 'matches: 2') ;;
   sqlite) cflags=(--cflags=-lsqlite3); expect_lines=('ada' 'grace') ;;
   time) expect_lines=('1970-01-01T00:00:00Z') ;;
+  toml) expect_lines=('port=8080' 'debug=true' 'timeout=30') ;;
+  uuid) expect_regex='^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' ;;
   *) ;;  # exit status only
 esac
 
@@ -54,6 +58,8 @@ if [ "$code" -eq 0 ] || [ "$pub" -eq 0 ]; then
   echo "::error file=packages/$name/src/lib.fc::src/lib.fc has no code or no public items; this package would vendor nothing"
   exit 1
 fi
+
+python3 scripts/check_facade.py "$name"
 
 (cd "$dir" && fastc check src/lib.fc && fastc fmt --check src/lib.fc)
 example=$(find "$dir/examples" -maxdepth 1 -name '*.fc' | sort | head -n 1)
@@ -93,6 +99,10 @@ if [ -n "$expect_substr" ]; then
   grep -qF -- "$expect_substr" out.txt || { echo "::error::packages/$name: example output lacks: $expect_substr"; exit 1; }
 fi
 
+if [ -n "$expect_regex" ]; then
+  grep -qE -- "$expect_regex" out.txt || { echo "::error::packages/$name: no output line matches $expect_regex"; exit 1; }
+fi
+
 # The package's own test projects (they depend on it by path).
 if [ "$name" = sqlite ]; then
   (cd "$dir/tests/api" && fastc run --cflags=-lsqlite3)
@@ -104,7 +114,7 @@ if [ "$name" = sqlite ]; then
     ./build/main "$c" > "$work/case.txt" 2>&1
     rc=$?
     set -e
-    if [ "$rc" -eq 0 ] || [ "$rc" -eq 3 ] || ! grep -q "contract violated" "$work/case.txt"; then
+    if [ "$rc" -eq 0 ] || [ "$rc" -eq 77 ] || ! grep -q "contract violated" "$work/case.txt"; then
       echo "::error::sqlite contract case $c did not stop on a contract violation (exit $rc)"
       cat "$work/case.txt"
       exit 1

@@ -93,7 +93,9 @@ fn main() -> i32 {
     let key: Vec[u8] = random_bytes(addr(bundle.rand), cast(usize, 32));
     let tag: Vec[u8] = hmac_sha256(addr(key), addr(msg.data));
     let again: Vec[u8] = hmac_sha256(addr(key), addr(msg.data));
-    if (constant_time_compare(addr(d), addr(d2)) && (constant_time_compare(addr(tag), addr(again)) && (vec::len(addr(key)) == cast(usize, 32)))) {
+    let digest_ok: bool = constant_time_compare(addr(d), addr(d2));
+    let tag_ok: bool = constant_time_compare(addr(tag), addr(again));
+    if (digest_ok && (tag_ok && (vec::len(addr(key)) == cast(usize, 32)))) {
         return 0;
     }
     return 1;

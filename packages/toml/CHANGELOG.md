@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI builds and runs the example against the latest fastC release (cosign-verified) and against fastC main built from source, on Linux and macOS, and fails if `src/lib.fc` has no code.
 
 ### Changed
+- The example prints the port, debug flag and timeout fallback. CI checks the output (#9).
 - Moved to [fastc-lang/fastc-core](https://github.com/fastc-lang/fastc-core) as `packages/toml`, with its git history. Add it with `fastc add https://github.com/fastc-lang/fastc-core --path packages/toml` (fastC main), or as a path dependency on a checkout with fastC 1.5 and earlier. The `fastc-lang/fastc-core-toml` repository is retired. CI and releases are the repository's: release tags are now `toml-vX.Y.Z`.
 - README corrected: the implementation is `mod toml` in the fastC prelude (since fastC 1.0); this repository is a facade over it.
 

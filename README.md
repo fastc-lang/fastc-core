@@ -72,6 +72,8 @@ scripts/ci-package.sh what CI runs for one package; run it locally the same way
 
 [`ci.yml`](.github/workflows/ci.yml) runs on every push and pull request and weekly, on Linux and macOS, against two compilers: the latest fastC release (downloaded with `gh release download`, `SHA256SUMS` verified with cosign against fastC's release workflow identity, then the binary's SHA-256 checked) and fastC main built from source. For every package it runs [`scripts/ci-package.sh`](scripts/ci-package.sh): fail if `src/lib.fc` is only comments, `fastc check` and `fastc fmt --check`, then `fastc new` a project, add the package at the commit under test (with `--path` when the compiler has it, as a path dependency otherwise), run its example and compare the output. For `sqlite` it also installs libsqlite3 and runs the API tests and the contract tests (each misuse must stop on a contract violation).
 
+For each facade, CI uses `fastc doc <module> --json` to check that `src/lib.fc` references every public prelude function through a re-export or wrapper.
+
 Run the same checks locally with a `fastc` on PATH:
 
 ```bash

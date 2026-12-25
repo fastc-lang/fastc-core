@@ -7,7 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `open` and `open_memory` explicitly initialize SQLite, including builds with `SQLITE_OMIT_AUTOINIT`.
+- `prepare` returns SQLITE_ERROR for input with no SQL statement, including empty strings and comments (#7).
+
 ### Added
+- `column_name` returns an owned copy of a result column's name or alias, including before the first `step` (#8).
 - First implementation: FFI bindings to the system libsqlite3 with a safe, contract-checked layer on top. Misuse (reading a column before `step`, binding index 0, double close, ...) stops on a contract violation.
 - The package can be added with `fastc add` (version 0.2.0 in `fastc.toml`).
 - API tests and contract tests in CI, run against the latest fastC release (cosign-verified) and against fastC main built from source, on Linux and macOS.

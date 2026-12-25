@@ -1,4 +1,4 @@
-// fastc-core-json smoke test. Prints {"id":42,"name":"alice","ok":true} and exits 0.
+// fastc-core-json smoke test. The big field exceeds the i32 range.
 
 mod fastc_core_json;
 
@@ -7,6 +7,7 @@ use fastc_core_json::obj_start;
 use fastc_core_json::obj_end;
 use fastc_core_json::key;
 use fastc_core_json::int_value;
+use fastc_core_json::i64_value;
 use fastc_core_json::str_value;
 use fastc_core_json::bool_value;
 use fastc_core_json::release_builder;
@@ -17,17 +18,21 @@ fn main() -> i32 {
     obj_start(addrm(b));
     key(addrm(b), cstr("id"));
     int_value(addrm(b), 42);
+    key(addrm(b), cstr("big"));
+    i64_value(addrm(b), cast(i64, 5000000000));
     key(addrm(b), cstr("name"));
     str_value(addrm(b), cstr("alice"));
     key(addrm(b), cstr("ok"));
     bool_value(addrm(b), true);
     obj_end(addrm(b));
     str::write_line(addr(b.out));
-    let want: Str = str::from_cstr(cstr("{\"id\":42,\"name\":\"alice\",\"ok\":true}"));
+    let expected: raw(u8) = cstr("{\"id\":42,\"big\":5000000000,\"name\":\"alice\",\"ok\":true}");
+    let want: Str = str::from_cstr(expected);
     let same: bool = str::eq(addr(b.out), addr(want));
     str::dispose(addrm(want));
     release_builder(addrm(b));
-    let id: i64 = find_int(cstr("{\"id\": 42, \"inner\": {\"count\": 9}, \"count\": 7}"), cstr("count"), cast(i64, -1));
+    let input: raw(u8) = cstr("{\"id\": 42, \"inner\": {\"count\": 9}, \"count\": 7}");
+    let id: i64 = find_int(input, cstr("count"), cast(i64, -1));
     if (same && (id == cast(i64, 7))) {
         return 0;
     }

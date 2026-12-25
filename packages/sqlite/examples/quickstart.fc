@@ -36,7 +36,8 @@ fn insert_user(db: ref(Db), name: raw(u8)) -> res(bool, SqlError) {
 }
 
 fn print_users(db: ref(Db)) -> i32 {
-    let r: res(Stmt, SqlError) = sqlite::prepare(db, cstr("SELECT id, name FROM users ORDER BY id"));
+    let sql: raw(u8) = cstr("SELECT id, name FROM users ORDER BY id");
+    let r: res(Stmt, SqlError) = sqlite::prepare(db, sql);
     let rows: i32 = 0;
     if let ok(s) = r {
         let more: bool = true;
@@ -64,7 +65,8 @@ fn main() -> i32 {
         return 1;
     }
     if let ok(db) = opened {
-        if let err(e) = sqlite::exec(addr(db), cstr("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL)")) {
+        let sql: raw(u8) = cstr("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL)");
+        if let err(e) = sqlite::exec(addr(db), sql) {
             println(sqlite::last_message(addr(db)));
             return 1;
         }
