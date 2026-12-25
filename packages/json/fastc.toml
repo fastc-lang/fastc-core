@@ -2,5 +2,5 @@
 name = "fastc-core-json"
 version = "0.2.0"
 type = "library"
-# Tested against the latest release in CI; 1.3 is the oldest tested.
-fastc = ">=1.3"
+# json::i64_value entered the prelude in fastC 1.5.
+fastc = ">=1.5"

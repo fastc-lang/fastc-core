@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Re-exported `json::i64_value` for 64-bit integers. This package now requires fastC 1.5 or later (#5).
 - `src/lib.fc` now re-exports the `json` module from the fastC prelude, so the package can be added with `fastc add`, pinned by commit, and imported as `fastc_core_json` (version 0.2.0 in `fastc.toml`). This is the first version with code.
 - CI builds and runs the example against the latest fastC release (cosign-verified) and against fastC main built from source, on Linux and macOS, and fails if `src/lib.fc` has no code.
 
