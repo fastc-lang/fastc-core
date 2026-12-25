@@ -44,6 +44,7 @@
 type Ptr = rawm(u8);
 
 extern "C" {
+    unsafe fn sqlite3_initialize() -> i32;
     unsafe fn sqlite3_open_v2(path: Ptr, db: mref(Ptr), flags: i32, vfs: raw(u8)) -> i32;
     unsafe fn sqlite3_close_v2(db: rawm(u8)) -> i32;
     unsafe fn sqlite3_extended_result_codes(db: rawm(u8), onoff: i32) -> i32;
@@ -183,9 +184,19 @@ pub fn last_message(db: ref(Db)) -> raw(u8) {
     }
 }
 
-// Shared tail of `open` and `open_memory`: check the open result, turn on
-// extended codes and switch ATTACH off.
-fn finish_open(handle: rawm(u8), rc: i32) -> res(Db, SqlError) {
+// Both callers supply a NUL-terminated filename. Explicit initialization
+// is required for SQLITE_OMIT_AUTOINIT and is idempotent on other builds.
+fn open_z(path: rawm(u8)) -> res(Db, SqlError) {
+    let handle: rawm(u8) = null_mut();
+    let rc: i32 = 0;
+    unsafe {
+        rc = sqlite3_initialize();
+        if (rc != rc_ok()) {
+            return err(fail(rc));
+        }
+        // SQLITE_OPEN_READWRITE (0x2) | SQLITE_OPEN_CREATE (0x4)
+        rc = sqlite3_open_v2(path, addrm(handle), 6, fc_raw_null());
+    }
     if (rc != rc_ok()) {
         unsafe {
             // sqlite3_open_v2 can hand back a handle on failure; closing
@@ -222,14 +233,9 @@ pub fn open(_r: ref(CapFsRead), _w: ref(CapFsWrite), path: ref(Str)) -> res(Db, 
         i = (i + cast(usize, 1));
     }
     str::push_byte(addrm(z), cast(u8, 0));
-    let handle: rawm(u8) = null_mut();
-    let rc: i32 = 0;
-    unsafe {
-        // SQLITE_OPEN_READWRITE (0x2) | SQLITE_OPEN_CREATE (0x4)
-        rc = sqlite3_open_v2(z.data.data, addrm(handle), 6, fc_raw_null());
-    }
+    let r: res(Db, SqlError) = open_z(z.data.data);
     str::dispose(addrm(z));
-    return finish_open(handle, rc);
+    return r;
 }
 
 /// Open a private in-memory database. Needs no capability: the
@@ -238,13 +244,8 @@ pub fn open(_r: ref(CapFsRead), _w: ref(CapFsWrite), path: ref(Str)) -> res(Db, 
 pub fn open_memory() -> res(Db, SqlError) {
     let z: Str = str::from_cstr(cstr(":memory:"));
     str::push_byte(addrm(z), cast(u8, 0));
-    let handle: rawm(u8) = null_mut();
-    let rc: i32 = 0;
-    unsafe {
-        rc = sqlite3_open_v2(z.data.data, addrm(handle), 6, fc_raw_null());
-    }
+    let r: res(Db, SqlError) = open_z(z.data.data);
     str::dispose(addrm(z));
-    let r: res(Db, SqlError) = finish_open(handle, rc);
     if let ok(db) = r {
         let rc2: i32 = 0;
         unsafe {

@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- `open` and `open_memory` explicitly initialize SQLite, including builds with `SQLITE_OMIT_AUTOINIT`.
 - `prepare` returns SQLITE_ERROR for input with no SQL statement, including empty strings and comments (#7).
 
 ### Added
