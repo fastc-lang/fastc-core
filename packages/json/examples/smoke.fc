@@ -26,11 +26,13 @@ fn main() -> i32 {
     bool_value(addrm(b), true);
     obj_end(addrm(b));
     str::write_line(addr(b.out));
-    let want: Str = str::from_cstr(cstr("{\"id\":42,\"big\":5000000000,\"name\":\"alice\",\"ok\":true}"));
+    let expected: raw(u8) = cstr("{\"id\":42,\"big\":5000000000,\"name\":\"alice\",\"ok\":true}");
+    let want: Str = str::from_cstr(expected);
     let same: bool = str::eq(addr(b.out), addr(want));
     str::dispose(addrm(want));
     release_builder(addrm(b));
-    let id: i64 = find_int(cstr("{\"id\": 42, \"inner\": {\"count\": 9}, \"count\": 7}"), cstr("count"), cast(i64, -1));
+    let input: raw(u8) = cstr("{\"id\": 42, \"inner\": {\"count\": 9}, \"count\": 7}");
+    let id: i64 = find_int(input, cstr("count"), cast(i64, -1));
     if (same && (id == cast(i64, 7))) {
         return 0;
     }
