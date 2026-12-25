@@ -33,8 +33,11 @@ fn main() -> i32 {
     while (i > cast(u64, 0)) {
         i = (i - cast(u64, 1));
         bits = remove(bits, i);
-        if (contains(bits, i) || (remove(bits, i) != bits) || (count(bits) != i)) {
+        if (contains(bits, i) || (remove(bits, i) != bits)) {
             return 5;
+        }
+        if (count(bits) != i) {
+            return 6;
         }
     }
     io::println(cstr("64 flags checked"));
