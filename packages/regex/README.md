@@ -84,8 +84,26 @@ fn main() -> i32 {
     if let re = unwrap_checked(compile(addr(p))) {
         let r: Regex = re;
         let all: Vec[Match] = find_all(addr(r), addr(text));
-        let first: Match = unwrap_or(find(addr(r), addr(text)), Match { start: cast(usize, 0), end: cast(usize, 0) });
-        let good: bool = (is_match(addr(r), addr(text)) && ((vec::len(addr(all)) == cast(usize, 2)) && ((first.start == cast(usize, 6)) && (first.end == cast(usize, 8)))));
+        let empty: Match = Match { start: cast(usize, 0), end: cast(usize, 0) };
+        let first: Match = unwrap_or(find(addr(r), addr(text)), empty);
+        let count: usize = vec::len(addr(all));
+        let i: usize = first.start;
+        while (i < first.end) {
+            io::put_char(cast(i32, str::byte_at(addr(text), i)));
+            i = (i + cast(usize, 1));
+        }
+        let range: Str = str::from_cstr(cstr(" at "));
+        str::push_i64(addrm(range), cast(i64, first.start));
+        str::push_cstr(addrm(range), cstr(".."));
+        str::push_i64(addrm(range), cast(i64, first.end));
+        str::write_line(addr(range));
+        str::dispose(addrm(range));
+        let total: Str = str::from_cstr(cstr("matches: "));
+        str::push_i64(addrm(total), cast(i64, count));
+        str::write_line(addr(total));
+        str::dispose(addrm(total));
+        let span: bool = ((first.start == cast(usize, 6)) && (first.end == cast(usize, 8)));
+        let good: bool = (is_match(addr(r), addr(text)) && ((count == cast(usize, 2)) && span));
         release(addrm(r));
         let bad_err: RegexError = check(addr(bad));
         if (good && (bad_err.code != 0)) {
