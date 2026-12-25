@@ -18,7 +18,9 @@ fn main() -> i32 {
     let parsed: i64 = unwrap_or(parse_iso8601(addr(s)), cast(i64, -1));
     let recent: bool = (now(addr(bundle.time_read)) > cast(i64, 1700000000));
     let forward: bool = (monotonic_ns(addr(bundle.time_read)) >= t0);
-    if ((parsed == cast(i64, 951782400)) && (recent && (forward && (as_millis(from_secs(cast(i64, 2))) == cast(i64, 2000))))) {
+    let millis: i64 = as_millis(from_secs(cast(i64, 2)));
+    let duration_ok: bool = (millis == cast(i64, 2000));
+    if ((parsed == cast(i64, 951782400)) && (recent && (forward && duration_ok))) {
         return 0;
     }
     return 1;
