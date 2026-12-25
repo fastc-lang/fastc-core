@@ -578,6 +578,30 @@ pub fn column_f64(s: ref(Stmt), col: i32) -> f64 {
     }
 }
 
+// Only called by copy_column, with an index below SQLite's byte count.
+// The pointer stays valid until the next conversion, step, reset or finalize.
+fn column_byte(p: raw(u8), i: usize) -> u8 {
+    unsafe {
+        return at(p, i);
+    }
+}
+
+// Both SQLite accessors return counted bytes, including embedded NULs.
+// Never read a NULL pointer or convert a negative size to usize.
+fn copy_column(p: raw(u8), n: i32) -> Vec[u8] {
+    if ((n <= 0) || cli::is_null(p)) {
+        return vec::new(cast(u8, 0));
+    }
+    let out: Vec[u8] = vec::with_capacity(cast(u8, 0), cast(usize, n));
+    let i: i32 = 0;
+    @invariant(i >= 0)
+    while (i < n) {
+        vec::push(addrm(out), column_byte(p, cast(usize, i)));
+        i = (i + 1);
+    }
+    return out;
+}
+
 /// Column `col` (0-based) of the current row as text, copied into a new
 /// `Str` the caller owns (release it with `str::dispose`). NULL gives
 /// an empty string; use `column_is_null` to tell the two apart.
@@ -591,15 +615,7 @@ pub fn column_text(s: ref(Stmt), col: i32) -> Str {
         p = sqlite3_column_text(deref(s).handle, col);
         n = sqlite3_column_bytes(deref(s).handle, col);
     }
-    let out: Str = str::with_cap(cast(usize, n));
-    let i: i32 = 0;
-    while (i < n) {
-        unsafe {
-            str::push_byte(addrm(out), at(p, cast(usize, i)));
-        }
-        i = (i + 1);
-    }
-    return out;
+    return Str { data: copy_column(p, n) };
 }
 
 /// Column `col` (0-based) of the current row as bytes, copied into a
@@ -614,13 +630,5 @@ pub fn column_blob(s: ref(Stmt), col: i32) -> Vec[u8] {
         p = sqlite3_column_blob(deref(s).handle, col);
         n = sqlite3_column_bytes(deref(s).handle, col);
     }
-    let out: Vec[u8] = vec::with_capacity(cast(u8, 0), cast(usize, n));
-    let i: i32 = 0;
-    while (i < n) {
-        unsafe {
-            vec::push(addrm(out), at(p, cast(usize, i)));
-        }
-        i = (i + 1);
-    }
-    return out;
+    return copy_column(p, n);
 }
