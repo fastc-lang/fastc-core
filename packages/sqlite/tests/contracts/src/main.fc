@@ -6,7 +6,8 @@
 //
 // Cases: column-before-step, column-out-of-range, column-after-done,
 //        step-after-finalize, double-close, bind-index-zero.
-// An unknown case, or a case that returns, exits with 3.
+// An unknown case, or a case that returns, exits with 77. The Windows
+// C runtime uses exit code 3 for abort(), including contract failures.
 
 mod sqlite;
 
@@ -45,19 +46,19 @@ fn run_case(db: mref(Db)) -> i32 {
         }
         if (is_case(cstr("bind-index-zero"))) {
             discard(sqlite::bind_i64(addrm(s), 0, cast(i64, 1)));
-            return 3;
+            return 77;
         }
         sqlite::finalize(addrm(s));
         if (is_case(cstr("step-after-finalize"))) {
             discard(sqlite::step(addrm(s)));
-            return 3;
+            return 77;
         }
     }
     if (is_case(cstr("double-close"))) {
         sqlite::close(db);
         sqlite::close(db);
     }
-    return 3;
+    return 77;
 }
 
 fn main() -> i32 {

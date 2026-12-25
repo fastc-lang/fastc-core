@@ -79,13 +79,14 @@ and so on. Statements and databases are released explicitly (`finalize`,
 | `open_memory` | `() -> res(Db, SqlError)` | Private in-memory database; no capability (see below). |
 | `close` | `(mref(Db)) -> void` | Live statements keep the connection open until they are finalized. |
 | `exec` | `(ref(Db), sql: raw(u8)) -> res(i64, SqlError)` | One or more `;`-separated statements; returns rows changed. |
-| `prepare` | `(ref(Db), sql: raw(u8)) -> res(Stmt, SqlError)` | First statement only. |
+| `prepare` | `(ref(Db), sql: raw(u8)) -> res(Stmt, SqlError)` | First statement only. SQL containing no statement (empty, whitespace or comments) returns SQLITE_ERROR (1). |
 | `bind_i64` / `bind_f64` / `bind_null` | `(mref(Stmt), index: i32, ...) -> res(bool, SqlError)` | Index from 1; past the last parameter: SQLITE_RANGE (25). |
 | `bind_text` | `(mref(Stmt), index: i32, ref(Str)) -> res(bool, SqlError)` | SQLite copies the bytes. |
 | `bind_blob` | `(mref(Stmt), index: i32, ref(Vec[u8])) -> res(bool, SqlError)` | SQLite copies the bytes; an empty vector is a zero-length blob, not NULL. |
 | `step` | `(mref(Stmt)) -> res(bool, SqlError)` | `ok(true)`: a row is ready. `ok(false)`: done. |
 | `reset` / `clear_bindings` | `(mref(Stmt))` | Rerun a statement / set its parameters to NULL. |
 | `column_count` / `parameter_count` | `(ref(Stmt)) -> i32` | |
+| `column_name` | `(ref(Stmt), col: i32) -> Str` | Zero-based name or `AS` alias, available before `step`. Dispose the copy with `str::dispose`. Empty if SQLite returns NULL on allocation failure. |
 | `column_type` / `column_is_null` | `(ref(Stmt), col: i32) -> i32` / `bool` | 1 INTEGER, 2 FLOAT, 3 TEXT, 4 BLOB, 5 NULL. Columns from 0. |
 | `column_i64` / `column_f64` | `(ref(Stmt), col: i32) -> i64` / `f64` | SQLite's conversion rules; NULL reads as 0. |
 | `column_text` | `(ref(Stmt), col: i32) -> Str` | A copy you own (`str::dispose`). NULL reads as empty. |
@@ -102,7 +103,7 @@ SQLite leaves several misuses undefined. Here they are `@requires`
 contracts, checked at run time (in `--release` too), so a mistake stops
 the program with `contract violated: ...` instead of reading garbage:
 
-- reading a column when the last `step` did not return a row;
+- reading a column value when the last `step` did not return a row;
 - a column index outside `0 .. column_count`;
 - using a statement after `finalize`, or a database after `close`;
 - a parameter index below 1.
