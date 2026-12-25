@@ -261,6 +261,46 @@ fn test_file(c: ref(Caps)) -> i32 {
     return fails;
 }
 
+fn test_owned_columns(db: ref(Db)) -> i32 {
+    let q: res(Stmt, SqlError) = sqlite::prepare(
+        db,
+        cstr("SELECT CAST(x'410042' AS TEXT), x'FF0001', NULL"),
+    );
+    if let ok(s) = q {
+        if (is_true(sqlite::step(addrm(s)))) {
+            let text: Str = sqlite::column_text(addr(s), 0);
+            let blob: Vec[u8] = sqlite::column_blob(addr(s), 1);
+            let empty: Vec[u8] = sqlite::column_blob(addr(s), 2);
+            sqlite::finalize(addrm(s));
+            let want: Str = str::from_cstr(cstr("A"));
+            str::push_byte(addrm(want), cast(u8, 0));
+            str::push_byte(addrm(want), cast(u8, 66));
+            let fails: i32 = check(cstr("owned text with embedded NUL"), str::eq(
+                addr(text),
+                addr(want),
+            ));
+            fails = (fails + check(
+                cstr("owned blob after finalize"),
+                ((vec::len(addr(blob)) == cast(usize, 3)) && ((vec::get(addr(blob), cast(usize, 0)) == cast(u8, 255)) && ((vec::get(
+                    addr(blob),
+                    cast(usize, 1),
+                ) == cast(u8, 0)) && (vec::get(addr(blob), cast(usize, 2)) == cast(u8, 1))))),
+            ));
+            fails = (fails + check(
+                cstr("NULL column_blob is empty"),
+                (vec::len(addr(empty)) == cast(usize, 0)),
+            ));
+            str::dispose(addrm(want));
+            str::dispose(addrm(text));
+            vec::release(addrm(blob));
+            vec::release(addrm(empty));
+            return fails;
+        }
+        sqlite::finalize(addrm(s));
+    }
+    return check(cstr("query owned columns"), false);
+}
+
 fn main() -> i32 {
     let c: Caps = caps::init();
     let fails: i32 = 0;
@@ -269,6 +309,7 @@ fn main() -> i32 {
     if let ok(db) = r {
         fails = (fails + test_insert(addr(db)));
         fails = (fails + test_select(addr(db)));
+        fails = (fails + test_owned_columns(addr(db)));
         fails = (fails + test_names(addr(db)));
         fails = (fails + test_errors(addr(db)));
         fails = (fails + test_no_attach(addr(db)));
