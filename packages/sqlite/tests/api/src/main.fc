@@ -129,7 +129,13 @@ fn test_select(db: ref(Db)) -> i32 {
         str::dispose(addrm(nt));
         let done: res(bool, SqlError) = sqlite::step(addrm(sel));
         fails = (fails + check(cstr("step past last row is ok(false)"), (is_ok(done) && !is_true(done))));
+        fails = (fails + check(cstr("reset after done"), is_true(sqlite::reset(addrm(sel)))));
+        fails = (fails + check(cstr("step after reset"), is_true(sqlite::step(addrm(sel)))));
+        fails = (fails + check(cstr("row is current"), sel.has_row));
+        fails = (fails + check(cstr("reset with current row"), is_true(sqlite::reset(addrm(sel)))));
+        fails = (fails + check(cstr("reset clears row and keeps statement live"), (!sel.has_row && sel.live)));
         sqlite::finalize(addrm(sel));
+        fails = (fails + check(cstr("finalize clears live and row flags"), (!sel.live && !sel.has_row)));
     }
     return fails;
 }
@@ -314,6 +320,7 @@ fn main() -> i32 {
         fails = (fails + test_errors(addr(db)));
         fails = (fails + test_no_attach(addr(db)));
         sqlite::close(addrm(db));
+        fails = (fails + check(cstr("close clears open flag"), !db.open));
     }
     fails = (fails + test_file(addr(c)));
     if (fails == 0) {
