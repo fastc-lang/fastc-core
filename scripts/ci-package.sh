@@ -104,7 +104,7 @@ if [ "$name" = sqlite ]; then
     ./build/main "$c" > "$work/case.txt" 2>&1
     rc=$?
     set -e
-    if [ "$rc" -eq 0 ] || [ "$rc" -eq 3 ] || ! grep -q "contract violated" "$work/case.txt"; then
+    if [ "$rc" -eq 0 ] || [ "$rc" -eq 77 ] || ! grep -q "contract violated" "$work/case.txt"; then
       echo "::error::sqlite contract case $c did not stop on a contract violation (exit $rc)"
       cat "$work/case.txt"
       exit 1
