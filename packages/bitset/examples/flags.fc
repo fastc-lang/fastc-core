@@ -1,0 +1,42 @@
+mod fastc_core_bitset;
+
+use fastc_core_bitset::contains;
+use fastc_core_bitset::insert;
+use fastc_core_bitset::remove;
+use fastc_core_bitset::merge;
+use fastc_core_bitset::intersection;
+use fastc_core_bitset::difference;
+use fastc_core_bitset::count;
+
+fn main() -> i32 {
+    let bits: u64 = cast(u64, 0);
+    let i: u64 = cast(u64, 0);
+    while (i < cast(u64, 64)) {
+        if (contains(bits, i) || (count(bits) != i)) {
+            return 1;
+        }
+        bits = insert(bits, i);
+        if (!contains(bits, i) || (insert(bits, i) != bits)) {
+            return 2;
+        }
+        i = (i + cast(u64, 1));
+    }
+    if ((count(bits) != cast(u64, 64)) || (bits != ~cast(u64, 0))) {
+        return 3;
+    }
+    let low: u64 = insert(cast(u64, 0), cast(u64, 0));
+    let high: u64 = insert(cast(u64, 0), cast(u64, 63));
+    let ends: u64 = merge(low, high);
+    if ((intersection(ends, low) != low) || (difference(ends, low) != high)) {
+        return 4;
+    }
+    while (i > cast(u64, 0)) {
+        i = (i - cast(u64, 1));
+        bits = remove(bits, i);
+        if (contains(bits, i) || (remove(bits, i) != bits) || (count(bits) != i)) {
+            return 5;
+        }
+    }
+    io::println(cstr("64 flags checked"));
+    return 0;
+}
