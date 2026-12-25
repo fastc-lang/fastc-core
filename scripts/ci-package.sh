@@ -37,7 +37,7 @@ case "$name" in
   crypto-primitives) expect_lines=('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad') ;;
   csv) expect_substr='nuts, hex;30' ;;
   http) expect_lines=('200') ;;
-  json) expect_lines=('{"id":42,"name":"alice","ok":true}') ;;
+  json) expect_lines=('{"id":42,"big":5000000000,"name":"alice","ok":true}') ;;
   log) expect_lines=('user="alice" requests=42 [INFO] hourly stats' '[WARN] disk 91% full') ;;
   sqlite) cflags=(--cflags=-lsqlite3); expect_lines=('ada' 'grace') ;;
   time) expect_lines=('1970-01-01T00:00:00Z') ;;

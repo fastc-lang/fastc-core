@@ -31,7 +31,7 @@ mod fastc_core_json;
 use fastc_core_json::<name>;
 ```
 
-Both run the same code: the package calls into the prelude module. `--name fastc_core_json` is needed on fastC 1.3, where the default dependency name `fastc-core-json` cannot appear in a `mod` line; from fastC 1.4 the default works and is imported as `mod fastc_core_json;`. Do not name the dependency `json`: that collides with the prelude module (`redefinition of 'json'`).
+Both run the same code: the package calls into the prelude module. The package requires fastC 1.5 or later for `i64_value`. Import the default dependency name as `mod fastc_core_json;`. Do not name the dependency `json`: that collides with the prelude module (`redefinition of 'json'`).
 
 ## API
 
@@ -45,6 +45,7 @@ pub fn arr_end(b: mref(JsonBuilder)) -> void
 pub fn key(b: mref(JsonBuilder), k: raw(u8)) -> void
 pub fn str_value(b: mref(JsonBuilder), s: raw(u8)) -> void     // escapes " \ and control bytes
 pub fn int_value(b: mref(JsonBuilder), n: i32) -> void
+pub fn i64_value(b: mref(JsonBuilder), n: i64) -> void
 pub fn bool_value(b: mref(JsonBuilder), v: bool) -> void
 pub fn null_value(b: mref(JsonBuilder)) -> void
 pub fn release_builder(b: mref(JsonBuilder)) -> void
@@ -69,7 +70,7 @@ None. Every function here is a pure computation or a read of process state.
 [`examples/smoke.fc`](examples/smoke.fc), run in a project that added this package (`fastc run`):
 
 ```c
-// fastc-core-json smoke test. Prints {"id":42,"name":"alice","ok":true} and exits 0.
+// fastc-core-json smoke test. The big field exceeds the i32 range.
 
 mod fastc_core_json;
 
@@ -78,6 +79,7 @@ use fastc_core_json::obj_start;
 use fastc_core_json::obj_end;
 use fastc_core_json::key;
 use fastc_core_json::int_value;
+use fastc_core_json::i64_value;
 use fastc_core_json::str_value;
 use fastc_core_json::bool_value;
 use fastc_core_json::release_builder;
@@ -88,17 +90,21 @@ fn main() -> i32 {
     obj_start(addrm(b));
     key(addrm(b), cstr("id"));
     int_value(addrm(b), 42);
+    key(addrm(b), cstr("big"));
+    i64_value(addrm(b), cast(i64, 5000000000));
     key(addrm(b), cstr("name"));
     str_value(addrm(b), cstr("alice"));
     key(addrm(b), cstr("ok"));
     bool_value(addrm(b), true);
     obj_end(addrm(b));
     str::write_line(addr(b.out));
-    let want: Str = str::from_cstr(cstr("{\"id\":42,\"name\":\"alice\",\"ok\":true}"));
+    let expected: raw(u8) = cstr("{\"id\":42,\"big\":5000000000,\"name\":\"alice\",\"ok\":true}");
+    let want: Str = str::from_cstr(expected);
     let same: bool = str::eq(addr(b.out), addr(want));
     str::dispose(addrm(want));
     release_builder(addrm(b));
-    let id: i64 = find_int(cstr("{\"id\": 42, \"inner\": {\"count\": 9}, \"count\": 7}"), cstr("count"), cast(i64, -1));
+    let input: raw(u8) = cstr("{\"id\": 42, \"inner\": {\"count\": 9}, \"count\": 7}");
+    let id: i64 = find_int(input, cstr("count"), cast(i64, -1));
     if (same && (id == cast(i64, 7))) {
         return 0;
     }
