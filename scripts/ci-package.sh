@@ -34,6 +34,7 @@ expect_substr=""  # must appear somewhere in the output
 expect_regex=""   # a whole line must match this extended regular expression
 case "$name" in
   base64) expect_lines=('ZmFzdEMgdjEuMA==') ;;
+  bitset) expect_lines=('64 flags checked') ;;
   cli) run_args=(-- --count 3 --verbose); expect_lines=('verbose') ;;
   crypto-primitives) expect_lines=('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad') ;;
   csv) expect_substr='nuts, hex;30' ;;
