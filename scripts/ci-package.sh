@@ -55,6 +55,8 @@ if [ "$code" -eq 0 ] || [ "$pub" -eq 0 ]; then
   exit 1
 fi
 
+python3 scripts/check_facade.py "$name"
+
 (cd "$dir" && fastc check src/lib.fc && fastc fmt --check src/lib.fc)
 example=$(find "$dir/examples" -maxdepth 1 -name '*.fc' | sort | head -n 1)
 [ -n "$example" ] || { echo "error: packages/$name/examples has no .fc file" >&2; exit 1; }
