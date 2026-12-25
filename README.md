@@ -74,7 +74,12 @@ scripts/ci-package.sh what CI runs for one package; run it locally the same way
 
 For each facade, CI uses `fastc doc <module> --json` to check that `src/lib.fc` references every public prelude function through a re-export or wrapper.
 
-Run the same checks locally with a `fastc` on PATH:
+CI also runs `fastc prove --level V3 src/lib.fc` in each facade package.
+This covers the package's wrappers. Re-exports alone have no bodies to
+prove here; prelude implementations and consumer programs need their own
+verification. SQLite's FFI implementation still has unresolved obligations.
+
+Run the same checks locally with `fastc` and `z3` on PATH:
 
 ```bash
 for p in packages/*/; do scripts/ci-package.sh "$(basename "$p")"; done

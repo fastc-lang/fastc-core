@@ -93,9 +93,16 @@ jobs:
           fi
 
       # sqlite links the system library; macOS ships it.
-      - name: Install libsqlite3
+      - name: Install libsqlite3 and Z3
         if: runner.os == 'Linux'
-        run: sudo apt-get update -q && sudo apt-get install -y -q libsqlite3-dev
+        run: sudo apt-get update -q && sudo apt-get install -y -q libsqlite3-dev z3
+
+      - name: Install Z3
+        if: runner.os == 'macOS'
+        run: command -v z3 || brew install z3
+
+      - name: Report solver version
+        run: z3 --version
 
       # The http package's example asks a local server for `/`.
       - name: Start a local HTTP server for the http example
