@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- The Base32 and hex encoder wrappers now declare the prelude's input length limits so V3 can prove all six calls (#1).
 - Moved to [fastc-lang/fastc-core](https://github.com/fastc-lang/fastc-core) as `packages/base64`, with its git history. Add it with `fastc add https://github.com/fastc-lang/fastc-core --path packages/base64` (fastC main), or as a path dependency on a checkout with fastC 1.5 and earlier. The `fastc-lang/fastc-core-base64` repository is retired. CI and releases are the repository's: release tags are now `base64-vX.Y.Z`.
 
 ### Added
