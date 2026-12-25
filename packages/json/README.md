@@ -91,7 +91,7 @@ fn main() -> i32 {
     key(addrm(b), cstr("id"));
     int_value(addrm(b), 42);
     key(addrm(b), cstr("big"));
-    i64_value(addrm(b), 5000000000);
+    i64_value(addrm(b), cast(i64, 5000000000));
     key(addrm(b), cstr("name"));
     str_value(addrm(b), cstr("alice"));
     key(addrm(b), cstr("ok"));
