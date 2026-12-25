@@ -63,6 +63,11 @@ pub fn hex_decode(s: ref(Str)) -> opt(Vec[u8])
 
 ## Notes
 
+The four `base32_encode*` wrappers require at most 2,684,354,555 input
+bytes. `hex_encode` and `hex_encode_upper` require at most 2,147,483,647.
+These limits match the prelude and keep encoded lengths in range on
+32-bit targets.
+
 Bytes go in as `ref(Vec[u8])` (for text, `addr(s.data)`). Decoders return
 `none` on any invalid input and accept only the canonical encoding
 (RFC 4648 section 3.5). The encoders carry `@ensures` clauses on the
