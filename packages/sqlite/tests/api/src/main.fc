@@ -134,8 +134,47 @@ fn test_select(db: ref(Db)) -> i32 {
     return fails;
 }
 
+fn names_match(s: ref(Stmt)) -> bool {
+    let a: Str = sqlite::column_name(s, 0);
+    let b: Str = sqlite::column_name(s, 1);
+    let id: Str = str::from_cstr(cstr("id"));
+    let text: Str = str::from_cstr(cstr("s"));
+    let good: bool = (str::eq(addr(a), addr(id)) && str::eq(addr(b), addr(text)));
+    str::dispose(addrm(a));
+    str::dispose(addrm(b));
+    str::dispose(addrm(id));
+    str::dispose(addrm(text));
+    return good;
+}
+
+fn test_names(db: ref(Db)) -> i32 {
+    let q: res(Stmt, SqlError) = sqlite::prepare(db, cstr("SELECT i AS id, s FROM t"));
+    if let ok(sel) = q {
+        let fails: i32 = check(cstr("column names before step"), names_match(addr(sel)));
+        fails = (fails + check(cstr("first row"), is_true(sqlite::step(addrm(sel)))));
+        fails = (fails + check(cstr("column names after step"), names_match(addr(sel))));
+        sqlite::finalize(addrm(sel));
+        return fails;
+    }
+    return check(cstr("prepare column names"), false);
+}
+
+fn no_statement(db: ref(Db), sql: raw(u8)) -> bool {
+    let q: res(Stmt, SqlError) = sqlite::prepare(db, sql);
+    if let err(e) = q {
+        return (sqlite::error_code(e) == 1);
+    }
+    if let ok(sel) = q {
+        sqlite::finalize(addrm(sel));
+    }
+    return false;
+}
+
 fn test_errors(db: ref(Db)) -> i32 {
     let fails: i32 = 0;
+    fails = (fails + check(cstr("empty SQL"), no_statement(db, cstr(""))));
+    fails = (fails + check(cstr("whitespace SQL"), no_statement(db, cstr("   "))));
+    fails = (fails + check(cstr("comment only"), no_statement(db, cstr("-- comment"))));
     let bad: res(Stmt, SqlError) = sqlite::prepare(db, cstr("SELEC 1"));
     fails = (fails + check(cstr("syntax error is err"), is_err(bad)));
     if let err(e) = bad {
@@ -230,6 +269,7 @@ fn main() -> i32 {
     if let ok(db) = r {
         fails = (fails + test_insert(addr(db)));
         fails = (fails + test_select(addr(db)));
+        fails = (fails + test_names(addr(db)));
         fails = (fails + test_errors(addr(db)));
         fails = (fails + test_no_attach(addr(db)));
         sqlite::close(addrm(db));
