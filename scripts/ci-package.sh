@@ -62,6 +62,11 @@ fi
 python3 scripts/check_facade.py "$name"
 
 (cd "$dir" && fastc check src/lib.fc && fastc fmt --check src/lib.fc)
+# The prelude facades must not introduce a runtime check in a wrapper.
+# SQLite has its own FFI implementation and separate API and contract tests.
+if [ "$name" != sqlite ]; then
+  (cd "$dir" && fastc prove --level V3 src/lib.fc)
+fi
 example=$(find "$dir/examples" -maxdepth 1 -name '*.fc' | sort | head -n 1)
 [ -n "$example" ] || { echo "error: packages/$name/examples has no .fc file" >&2; exit 1; }
 fastc fmt --check "$example"
