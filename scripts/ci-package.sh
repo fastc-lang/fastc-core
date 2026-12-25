@@ -31,6 +31,7 @@ run_args=()
 cflags=()
 expect_lines=()   # each must be a whole line of the output
 expect_substr=""  # must appear somewhere in the output
+expect_regex=""   # a whole line must match this extended regular expression
 case "$name" in
   base64) expect_lines=('ZmFzdEMgdjEuMA==') ;;
   cli) run_args=(-- --count 3 --verbose); expect_lines=('verbose') ;;
@@ -41,6 +42,7 @@ case "$name" in
   log) expect_lines=('user="alice" requests=42 [INFO] hourly stats' '[WARN] disk 91% full') ;;
   sqlite) cflags=(--cflags=-lsqlite3); expect_lines=('ada' 'grace') ;;
   time) expect_lines=('1970-01-01T00:00:00Z') ;;
+  uuid) expect_regex='^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' ;;
   *) ;;  # exit status only
 esac
 
@@ -91,6 +93,10 @@ for line in ${expect_lines[@]+"${expect_lines[@]}"}; do
 done
 if [ -n "$expect_substr" ]; then
   grep -qF -- "$expect_substr" out.txt || { echo "::error::packages/$name: example output lacks: $expect_substr"; exit 1; }
+fi
+
+if [ -n "$expect_regex" ]; then
+  grep -qE -- "$expect_regex" out.txt || { echo "::error::packages/$name: no output line matches $expect_regex"; exit 1; }
 fi
 
 # The package's own test projects (they depend on it by path).

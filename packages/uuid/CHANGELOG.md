@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- CI checks that the example prints a lowercase version 4 UUID with the RFC 4122 variant (#10).
 - Moved to [fastc-lang/fastc-core](https://github.com/fastc-lang/fastc-core) as `packages/uuid`, with its git history. Add it with `fastc add https://github.com/fastc-lang/fastc-core --path packages/uuid` (fastC main), or as a path dependency on a checkout with fastC 1.5 and earlier. The `fastc-lang/fastc-core-uuid` repository is retired. CI and releases are the repository's: release tags are now `uuid-vX.Y.Z`.
 
 ### Added
