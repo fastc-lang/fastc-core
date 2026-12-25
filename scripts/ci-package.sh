@@ -39,8 +39,10 @@ case "$name" in
   http) expect_lines=('200') ;;
   json) expect_lines=('{"id":42,"big":5000000000,"name":"alice","ok":true}') ;;
   log) expect_lines=('user="alice" requests=42 [INFO] hourly stats' '[WARN] disk 91% full') ;;
+  regex) expect_lines=('66 at 6..8' 'matches: 2') ;;
   sqlite) cflags=(--cflags=-lsqlite3); expect_lines=('ada' 'grace') ;;
   time) expect_lines=('1970-01-01T00:00:00Z') ;;
+  toml) expect_lines=('port=8080' 'debug=true' 'timeout=30') ;;
   *) ;;  # exit status only
 esac
 
