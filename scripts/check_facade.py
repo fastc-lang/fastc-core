@@ -12,6 +12,7 @@ MODULES = {
     "bitset": (),
     "crypto-primitives": ("crypto",),
     "sqlite": (),
+    "timer-queue": (),
 }
 
 
