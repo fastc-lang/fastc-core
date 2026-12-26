@@ -1,0 +1,109 @@
+// A single-owner queue. All times are absolute monotonic nanoseconds.
+pub struct Timer {
+    deadline: u64,
+    id: u64,
+    tag: i32,
+}
+
+pub struct TimerQueue {
+    entries: Vec[Timer],
+    limit: usize,
+    issued: u64,
+}
+
+@requires(limit <= cast(usize, 65535))
+pub fn create(limit: usize) -> TimerQueue {
+    let seed: Timer = Timer { deadline: cast(u64, 0), id: cast(u64, 0), tag: 0 };
+    let entries: Vec[Timer] = vec::with_capacity(seed, limit);
+    return TimerQueue { entries: entries, limit: limit, issued: cast(u64, 0) };
+}
+
+// Inserting after equal deadlines preserves registration order.
+fn position(entries: ref(Vec[Timer]), deadline: u64) -> usize {
+    let i: usize = cast(usize, 0);
+    while (i < deref(entries).len) {
+        let current: Timer = vec::get(entries, i);
+        if (current.deadline > deadline) {
+            return i;
+        }
+        i = (i + cast(usize, 1));
+    }
+    return i;
+}
+
+fn enqueue(entries: mref(Vec[Timer]), index: usize, deadline: u64, id: u64, tag: i32) -> bool {
+    if (index <= deref(entries).len) {
+        vec::insert_at(entries, index, Timer { deadline: deadline, id: id, tag: tag });
+        return true;
+    }
+    return false;
+}
+
+@ensures((result == cast(u64, 0)) == (last == cast(u64, 18446744073709551615)))
+@ensures((result == cast(u64, 0)) || (result > last))
+fn next_id(last: u64) -> u64 {
+    if (last == cast(u64, 18446744073709551615)) {
+        return cast(u64, 0);
+    }
+    return (last + cast(u64, 1));
+}
+
+pub fn schedule(q: mref(TimerQueue), deadline: u64, tag: i32) -> opt(u64) {
+    if (deref(q).entries.len >= deref(q).limit) {
+        return none(u64);
+    }
+    let id: u64 = next_id(deref(q).issued);
+    if (id == cast(u64, 0)) {
+        return none(u64);
+    }
+    let index: usize = position(addr(deref(q).entries), deadline);
+    if (!enqueue(addrm(deref(q).entries), index, deadline, id, tag)) {
+        return none(u64);
+    }
+    deref(q).issued = id;
+    return some(id);
+}
+
+fn locate(entries: ref(Vec[Timer]), id: u64) -> usize {
+    let i: usize = cast(usize, 0);
+    while (i < deref(entries).len) {
+        let current: Timer = vec::get(entries, i);
+        if (current.id == id) {
+            return i;
+        }
+        i = (i + cast(usize, 1));
+    }
+    return i;
+}
+
+fn take(entries: mref(Vec[Timer]), index: usize) -> opt(Timer) {
+    if (index < deref(entries).len) {
+        return some(vec::remove_at(entries, index));
+    }
+    return none(Timer);
+}
+
+pub fn cancel(q: mref(TimerQueue), id: u64) -> bool {
+    let index: usize = locate(addr(deref(q).entries), id);
+    return is_some(take(addrm(deref(q).entries), index));
+}
+
+fn due(entries: ref(Vec[Timer]), now: u64) -> bool {
+    if (deref(entries).len == cast(usize, 0)) {
+        return false;
+    }
+    let first: Timer = vec::get(entries, cast(usize, 0));
+    return (first.deadline <= now);
+}
+
+pub fn poll(q: mref(TimerQueue), now: u64) -> opt(Timer) {
+    if (due(addr(deref(q).entries), now)) {
+        return take(addrm(deref(q).entries), cast(usize, 0));
+    }
+    return none(Timer);
+}
+
+pub fn release(q: mref(TimerQueue)) -> void {
+    vec::release(addrm(deref(q).entries));
+    deref(q).limit = cast(usize, 0);
+}
