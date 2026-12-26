@@ -31,10 +31,7 @@ fn position(entries: ref(Vec[Timer]), deadline: u64) -> usize {
     return i;
 }
 
-fn enqueue(entries: mref(Vec[Timer]), limit: usize, index: usize, deadline: u64, id: u64, tag: i32) -> bool {
-    if (deref(entries).len >= limit) {
-        return false;
-    }
+fn enqueue(entries: mref(Vec[Timer]), index: usize, deadline: u64, id: u64, tag: i32) -> bool {
     if (index <= deref(entries).len) {
         vec::insert_at(entries, index, Timer { deadline: deadline, id: id, tag: tag });
         return true;
@@ -52,13 +49,15 @@ fn next_id(last: u64) -> u64 {
 }
 
 pub fn schedule(q: mref(TimerQueue), deadline: u64, tag: i32) -> opt(u64) {
+    if (deref(q).entries.len >= deref(q).limit) {
+        return none(u64);
+    }
     let id: u64 = next_id(deref(q).issued);
     if (id == cast(u64, 0)) {
         return none(u64);
     }
-    let limit: usize = deref(q).limit;
     let index: usize = position(addr(deref(q).entries), deadline);
-    if (!enqueue(addrm(deref(q).entries), limit, index, deadline, id, tag)) {
+    if (!enqueue(addrm(deref(q).entries), index, deadline, id, tag)) {
         return none(u64);
     }
     deref(q).issued = id;
