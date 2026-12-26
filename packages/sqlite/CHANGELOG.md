@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Separate handle operations from the state updates in `close`, `finalize` and `reset` so a verifier with mutable field support can check their postconditions.
+- `column_text` and `column_blob` share a counted copy loop that checks for NULL and nonpositive sizes before allocating or reading.
 - `open` and `open_memory` explicitly initialize SQLite, including builds with `SQLITE_OMIT_AUTOINIT`.
 - `prepare` returns SQLITE_ERROR for input with no SQL statement, including empty strings and comments (#7).
 

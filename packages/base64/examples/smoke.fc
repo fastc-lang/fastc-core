@@ -13,7 +13,7 @@ fn main() -> i32 {
     str::write_line(addr(s));
     let ok_b64: bool = false;
     let ok_hex: bool = false;
-    if let back = unwrap_checked(decode(addr(s))) {
+    if let some(back) = decode(addr(s)) {
         let decoded: Str = Str { data: back };
         ok_b64 = str::eq(addr(decoded), addr(text));
         let h: Str = hex_encode(addr(text.data));

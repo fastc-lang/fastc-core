@@ -81,7 +81,7 @@ fn main() -> i32 {
     let s: Str = format(u);
     str::write_line(addr(s));
     let other: Uuid = v4(addr(bundle.rand));
-    if let back = unwrap_checked(parse(addr(s))) {
+    if let some(back) = parse(addr(s)) {
         if ((version(back) == 4) && (equal(back, u) && (!equal(u, other) && is_nil(nil())))) {
             return 0;
         }

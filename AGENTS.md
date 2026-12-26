@@ -22,7 +22,7 @@ use fastc_core_json::new_builder;
 
 - Change one package per pull request unless the change is repository-wide (CI, docs). A package's content hash covers its whole directory, so any file you add there changes what consumers pin.
 - Keep each package self-contained: no `path = "../<other package>"` dependencies between packages, no files outside its directory that it needs at build time.
-- Before you finish, run the CI script for every package you touched, with `fastc` on PATH:
+- Before you finish, run the CI script for every package you touched, with `fastc` and `z3` on PATH. Each facade must pass `fastc prove --level V3 src/lib.fc`:
 
   ```bash
   scripts/ci-package.sh json

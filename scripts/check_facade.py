@@ -9,8 +9,10 @@ import sys
 
 MODULES = {
     "base64": ("base64", "base32", "hex"),
+    "bitset": (),
     "crypto-primitives": ("crypto",),
     "sqlite": (),
+    "timer-queue": (),
 }
 
 

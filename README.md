@@ -11,6 +11,7 @@ Each directory under [`packages/`](packages) is a complete fastC package with it
 | Package | Directory | Kind | What it does | Capabilities |
 |---|---|---|---|---|
 | `fastc-core-base64` | [`packages/base64`](packages/base64) | Facade over the prelude (`mod base64`, `base32`, `hex`, since fastC 1.1) | RFC 4648 base64, base32 and hex encoding and decoding | none |
+| `fastc-core-bitset` | [`packages/bitset`](packages/bitset) | Native fastC | Allocation-free sets of indices 0 through 63 | none |
 | `fastc-core-cli` | [`packages/cli`](packages/cli) | Facade over the prelude (`mod cli`, since 1.0) | Argument and flag parsing | none |
 | `fastc-core-crypto-primitives` | [`packages/crypto-primitives`](packages/crypto-primitives) | Facade over the prelude (`mod crypto`, since 1.2) | SHA-256, HMAC-SHA-256, constant-time compare, secure random bytes. **Not audited** | `CapRand` |
 | `fastc-core-csv` | [`packages/csv`](packages/csv) | Facade over the prelude (`mod csv`, since 1.5) | RFC 4180 CSV reader and writer | none |
@@ -20,12 +21,13 @@ Each directory under [`packages/`](packages) is a complete fastC package with it
 | `fastc-core-regex` | [`packages/regex`](packages/regex) | Facade over the prelude (`mod regex`, since 1.2) | Linear-time regular expressions (Thompson NFA / Pike VM, no backreferences) | none |
 | `fastc-core-sqlite` | [`packages/sqlite`](packages/sqlite) | **Real package** (FFI, not in the prelude) | Contract-checked bindings to the system libsqlite3 (3.37+) | `CapFsRead` + `CapFsWrite` to open a file |
 | `fastc-core-time` | [`packages/time`](packages/time) | Facade over the prelude (`mod time`, `now` since 1.0, the rest since 1.1) | Wall-clock and monotonic time, durations, ISO 8601 | `CapTimeRead` |
+| `fastc-core-timer-queue` | [`packages/timer-queue`](packages/timer-queue) | Native fastC | Bounded timers with caller-supplied ticks and cancellation | none |
 | `fastc-core-toml` | [`packages/toml`](packages/toml) | Facade over the prelude (`mod toml`, since 1.0) | Read-only flat-table TOML parsing | none |
 | `fastc-core-uuid` | [`packages/uuid`](packages/uuid) | Facade over the prelude (`mod uuid`, since 1.1) | UUID v4 generation, parsing and formatting | `CapRand` |
 
-All twelve are version 0.2.0 previews. None has been through the audit cycle described in fastC's [docs/ecosystem.md](https://github.com/fastc-lang/fastC/blob/main/docs/ecosystem.md) yet.
+The bitset and timer queue previews are version 0.1.0; the other twelve are version 0.2.0 previews. None has been through the audit cycle described in fastC's [docs/ecosystem.md](https://github.com/fastc-lang/fastC/blob/main/docs/ecosystem.md) yet.
 
-**Facade or real?** A *facade* re-exports a module that ships in the fastC compiler's built-in prelude, so any fastC program can already `use json::...;` with no dependency. The package exists so the code can be added with `fastc add`, pinned by commit and hash, imported under its own name, and so `fastc add` reports the capabilities it uses (functions that take a capability are thin wrappers in `src/lib.fc`). Moving the implementations out of the prelude into these packages is tracked in [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65). `sqlite` is the one package with its own implementation.
+**Facade or real?** A *facade* re-exports a module that ships in the fastC compiler's built-in prelude, so any fastC program can already `use json::...;` with no dependency. The package exists so the code can be added with `fastc add`, pinned by commit and hash, imported under its own name, and so `fastc add` reports the capabilities it uses (functions that take a capability are thin wrappers in `src/lib.fc`). Moving the implementations out of the prelude into these packages is tracked in [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65). `sqlite`, `bitset` and `timer-queue` have their own implementations.
 
 ## Adding a package
 
@@ -74,7 +76,12 @@ scripts/ci-package.sh what CI runs for one package; run it locally the same way
 
 For each facade, CI uses `fastc doc <module> --json` to check that `src/lib.fc` references every public prelude function through a re-export or wrapper.
 
-Run the same checks locally with a `fastc` on PATH:
+CI also runs `fastc prove --level V3 src/lib.fc` in each facade package.
+This covers the package's wrappers. Re-exports alone have no bodies to
+prove here; prelude implementations and consumer programs need their own
+verification. SQLite's FFI implementation still has unresolved obligations.
+
+Run the same checks locally with `fastc` and `z3` on PATH:
 
 ```bash
 for p in packages/*/; do scripts/ci-package.sh "$(basename "$p")"; done

@@ -1,0 +1,57 @@
+// A set of indices 0..63 fits in one word. The empty set is zero.
+@noalloc
+@requires(index < cast(u64, 64))
+@ensures(result == ((bits & (cast(u64, 1) << index)) != cast(u64, 0)))
+pub fn contains(bits: u64, index: u64) -> bool {
+    return ((bits & (cast(u64, 1) << index)) != cast(u64, 0));
+}
+
+@noalloc
+@requires(index < cast(u64, 64))
+@ensures(result == (bits | (cast(u64, 1) << index)))
+@ensures((result & (cast(u64, 1) << index)) != cast(u64, 0))
+pub fn insert(bits: u64, index: u64) -> u64 {
+    return (bits | (cast(u64, 1) << index));
+}
+
+@noalloc
+@requires(index < cast(u64, 64))
+@ensures(result == (bits & ~(cast(u64, 1) << index)))
+@ensures((result & (cast(u64, 1) << index)) == cast(u64, 0))
+pub fn remove(bits: u64, index: u64) -> u64 {
+    return (bits & ~(cast(u64, 1) << index));
+}
+
+@noalloc
+@ensures(result == (a | b))
+pub fn merge(a: u64, b: u64) -> u64 {
+    return (a | b);
+}
+
+@noalloc
+@ensures(result == (a & b))
+pub fn intersection(a: u64, b: u64) -> u64 {
+    return (a & b);
+}
+
+@noalloc
+@ensures(result == (a & ~b))
+pub fn difference(a: u64, b: u64) -> u64 {
+    return (a & ~b);
+}
+
+@noalloc
+@ensures(result <= cast(u64, 64))
+pub fn count(bits: u64) -> u64 {
+    let n: u64 = cast(u64, 0);
+    let i: u64 = cast(u64, 0);
+    @invariant(i <= cast(u64, 64))
+    @invariant(n <= i)
+    while (i < cast(u64, 64)) {
+        if (contains(bits, i)) {
+            n = (n + cast(u64, 1));
+        }
+        i = (i + cast(u64, 1));
+    }
+    return n;
+}

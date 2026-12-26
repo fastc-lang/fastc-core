@@ -129,7 +129,13 @@ fn test_select(db: ref(Db)) -> i32 {
         str::dispose(addrm(nt));
         let done: res(bool, SqlError) = sqlite::step(addrm(sel));
         fails = (fails + check(cstr("step past last row is ok(false)"), (is_ok(done) && !is_true(done))));
+        fails = (fails + check(cstr("reset after done"), is_true(sqlite::reset(addrm(sel)))));
+        fails = (fails + check(cstr("step after reset"), is_true(sqlite::step(addrm(sel)))));
+        fails = (fails + check(cstr("row is current"), sel.has_row));
+        fails = (fails + check(cstr("reset with current row"), is_true(sqlite::reset(addrm(sel)))));
+        fails = (fails + check(cstr("reset clears row and keeps statement live"), (!sel.has_row && sel.live)));
         sqlite::finalize(addrm(sel));
+        fails = (fails + check(cstr("finalize clears live and row flags"), (!sel.live && !sel.has_row)));
     }
     return fails;
 }
@@ -261,6 +267,46 @@ fn test_file(c: ref(Caps)) -> i32 {
     return fails;
 }
 
+fn test_owned_columns(db: ref(Db)) -> i32 {
+    let q: res(Stmt, SqlError) = sqlite::prepare(
+        db,
+        cstr("SELECT CAST(x'410042' AS TEXT), x'FF0001', NULL"),
+    );
+    if let ok(s) = q {
+        if (is_true(sqlite::step(addrm(s)))) {
+            let text: Str = sqlite::column_text(addr(s), 0);
+            let blob: Vec[u8] = sqlite::column_blob(addr(s), 1);
+            let empty: Vec[u8] = sqlite::column_blob(addr(s), 2);
+            sqlite::finalize(addrm(s));
+            let want: Str = str::from_cstr(cstr("A"));
+            str::push_byte(addrm(want), cast(u8, 0));
+            str::push_byte(addrm(want), cast(u8, 66));
+            let fails: i32 = check(cstr("owned text with embedded NUL"), str::eq(
+                addr(text),
+                addr(want),
+            ));
+            fails = (fails + check(
+                cstr("owned blob after finalize"),
+                ((vec::len(addr(blob)) == cast(usize, 3)) && ((vec::get(addr(blob), cast(usize, 0)) == cast(u8, 255)) && ((vec::get(
+                    addr(blob),
+                    cast(usize, 1),
+                ) == cast(u8, 0)) && (vec::get(addr(blob), cast(usize, 2)) == cast(u8, 1))))),
+            ));
+            fails = (fails + check(
+                cstr("NULL column_blob is empty"),
+                (vec::len(addr(empty)) == cast(usize, 0)),
+            ));
+            str::dispose(addrm(want));
+            str::dispose(addrm(text));
+            vec::release(addrm(blob));
+            vec::release(addrm(empty));
+            return fails;
+        }
+        sqlite::finalize(addrm(s));
+    }
+    return check(cstr("query owned columns"), false);
+}
+
 fn main() -> i32 {
     let c: Caps = caps::init();
     let fails: i32 = 0;
@@ -269,10 +315,12 @@ fn main() -> i32 {
     if let ok(db) = r {
         fails = (fails + test_insert(addr(db)));
         fails = (fails + test_select(addr(db)));
+        fails = (fails + test_owned_columns(addr(db)));
         fails = (fails + test_names(addr(db)));
         fails = (fails + test_errors(addr(db)));
         fails = (fails + test_no_attach(addr(db)));
         sqlite::close(addrm(db));
+        fails = (fails + check(cstr("close clears open flag"), !db.open));
     }
     fails = (fails + test_file(addr(c)));
     if (fails == 0) {

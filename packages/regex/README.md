@@ -81,7 +81,7 @@ fn main() -> i32 {
     let p: Str = str::from_cstr(cstr("[0-9]+"));
     let text: Str = str::from_cstr(cstr("order 66, aisle 7"));
     let bad: Str = str::from_cstr(cstr("a(b"));
-    if let re = unwrap_checked(compile(addr(p))) {
+    if let some(re) = compile(addr(p)) {
         let r: Regex = re;
         let all: Vec[Match] = find_all(addr(r), addr(text));
         let empty: Match = Match { start: cast(usize, 0), end: cast(usize, 0) };

@@ -35,9 +35,8 @@
 // Panics: the 19 FFI wrappers and accessors that call no trap themselves
 // are marked `@panics(no_explicit)` (fastC 1.5): no explicit trap call
 // is reachable in the body. None is marked `@panics(never)`, which from
-// fastC 1.5 means "proven unable to trap": the verifier does not model
-// `unsafe` FFI calls or struct field reads, so it cannot prove any of
-// these bodies, and the claim would not be true. `@panics` does not cover
+// fastC 1.5 means "proven unable to trap": the verifier cannot prove
+// the behavior of the foreign library. `@panics` does not cover
 // a function's `@requires`: a caller that breaks one still traps with a
 // contract violation, which is what the misuse tests check.
 
@@ -263,6 +262,15 @@ pub fn open_memory() -> res(Db, SqlError) {
     return r;
 }
 
+// Keep foreign operations in private helpers. The public wrappers write
+// the lifecycle flags after each call, independently of its result.
+fn close_handle(db: mref(Db)) -> void {
+    unsafe {
+        discard(sqlite3_close_v2(deref(db).handle));
+    }
+    deref(db).handle = null_mut();
+}
+
 /// Close `db`. Statements that are still live keep the connection
 /// alive until they are finalized (sqlite3_close_v2), so this cannot
 /// fail. Closing twice is a contract violation.
@@ -270,11 +278,8 @@ pub fn open_memory() -> res(Db, SqlError) {
 @requires(deref(db).open)
 @ensures(!deref(db).open)
 pub fn close(db: mref(Db)) -> void {
-    unsafe {
-        discard(sqlite3_close_v2(deref(db).handle));
-    }
+    close_handle(db);
     deref(db).open = false;
-    deref(db).handle = null_mut();
 }
 
 /// Run one or more `;`-separated SQL statements whose rows you do not
@@ -341,17 +346,27 @@ pub fn prepare(db: ref(Db), sql: raw(u8)) -> res(Stmt, SqlError) {
     return ok(Stmt { handle: handle, live: true, has_row: false, ncols: n });
 }
 
+fn finalize_handle(s: mref(Stmt)) -> void {
+    unsafe {
+        discard(sqlite3_finalize(deref(s).handle));
+    }
+    deref(s).handle = null_mut();
+}
+
 /// Release `s`. Finalizing twice is a contract violation.
 @panics(no_explicit)
 @requires(deref(s).live)
 @ensures(!deref(s).live)
 pub fn finalize(s: mref(Stmt)) -> void {
-    unsafe {
-        discard(sqlite3_finalize(deref(s).handle));
-    }
+    finalize_handle(s);
     deref(s).live = false;
     deref(s).has_row = false;
-    deref(s).handle = null_mut();
+}
+
+fn reset_handle(s: ref(Stmt)) -> i32 {
+    unsafe {
+        return sqlite3_reset(deref(s).handle);
+    }
 }
 
 /// Rewind `s` so it can be stepped again. Bindings are kept; use
@@ -360,10 +375,7 @@ pub fn finalize(s: mref(Stmt)) -> void {
 @ensures(!deref(s).has_row)
 @purity(io)
 pub fn reset(s: mref(Stmt)) -> res(bool, SqlError) {
-    let rc: i32 = 0;
-    unsafe {
-        rc = sqlite3_reset(deref(s).handle);
-    }
+    let rc: i32 = reset_handle(addr(deref(s)));
     deref(s).has_row = false;
     if (rc != rc_ok()) {
         return err(fail(rc));
@@ -578,6 +590,30 @@ pub fn column_f64(s: ref(Stmt), col: i32) -> f64 {
     }
 }
 
+// Only called by copy_column, with an index below SQLite's byte count.
+// The pointer stays valid until the next conversion, step, reset or finalize.
+fn column_byte(p: raw(u8), i: usize) -> u8 {
+    unsafe {
+        return at(p, i);
+    }
+}
+
+// Both SQLite accessors return counted bytes, including embedded NULs.
+// Never read a NULL pointer or convert a negative size to usize.
+fn copy_column(p: raw(u8), n: i32) -> Vec[u8] {
+    if ((n <= 0) || cli::is_null(p)) {
+        return vec::new(cast(u8, 0));
+    }
+    let out: Vec[u8] = vec::with_capacity(cast(u8, 0), cast(usize, n));
+    let i: i32 = 0;
+    @invariant(i >= 0)
+    while (i < n) {
+        vec::push(addrm(out), column_byte(p, cast(usize, i)));
+        i = (i + 1);
+    }
+    return out;
+}
+
 /// Column `col` (0-based) of the current row as text, copied into a new
 /// `Str` the caller owns (release it with `str::dispose`). NULL gives
 /// an empty string; use `column_is_null` to tell the two apart.
@@ -591,15 +627,7 @@ pub fn column_text(s: ref(Stmt), col: i32) -> Str {
         p = sqlite3_column_text(deref(s).handle, col);
         n = sqlite3_column_bytes(deref(s).handle, col);
     }
-    let out: Str = str::with_cap(cast(usize, n));
-    let i: i32 = 0;
-    while (i < n) {
-        unsafe {
-            str::push_byte(addrm(out), at(p, cast(usize, i)));
-        }
-        i = (i + 1);
-    }
-    return out;
+    return Str { data: copy_column(p, n) };
 }
 
 /// Column `col` (0-based) of the current row as bytes, copied into a
@@ -614,13 +642,5 @@ pub fn column_blob(s: ref(Stmt), col: i32) -> Vec[u8] {
         p = sqlite3_column_blob(deref(s).handle, col);
         n = sqlite3_column_bytes(deref(s).handle, col);
     }
-    let out: Vec[u8] = vec::with_capacity(cast(u8, 0), cast(usize, n));
-    let i: i32 = 0;
-    while (i < n) {
-        unsafe {
-            vec::push(addrm(out), at(p, cast(usize, i)));
-        }
-        i = (i + 1);
-    }
-    return out;
+    return copy_column(p, n);
 }
