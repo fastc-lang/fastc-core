@@ -21,12 +21,13 @@ Each directory under [`packages/`](packages) is a complete fastC package with it
 | `fastc-core-regex` | [`packages/regex`](packages/regex) | Facade over the prelude (`mod regex`, since 1.2) | Linear-time regular expressions (Thompson NFA / Pike VM, no backreferences) | none |
 | `fastc-core-sqlite` | [`packages/sqlite`](packages/sqlite) | **Real package** (FFI, not in the prelude) | Contract-checked bindings to the system libsqlite3 (3.37+) | `CapFsRead` + `CapFsWrite` to open a file |
 | `fastc-core-time` | [`packages/time`](packages/time) | Facade over the prelude (`mod time`, `now` since 1.0, the rest since 1.1) | Wall-clock and monotonic time, durations, ISO 8601 | `CapTimeRead` |
+| `fastc-core-timer-queue` | [`packages/timer-queue`](packages/timer-queue) | Native fastC | Bounded timers with caller-supplied ticks and cancellation | none |
 | `fastc-core-toml` | [`packages/toml`](packages/toml) | Facade over the prelude (`mod toml`, since 1.0) | Read-only flat-table TOML parsing | none |
 | `fastc-core-uuid` | [`packages/uuid`](packages/uuid) | Facade over the prelude (`mod uuid`, since 1.1) | UUID v4 generation, parsing and formatting | `CapRand` |
 
-The bitset preview is version 0.1.0; the other twelve are version 0.2.0 previews. None has been through the audit cycle described in fastC's [docs/ecosystem.md](https://github.com/fastc-lang/fastC/blob/main/docs/ecosystem.md) yet.
+The bitset and timer queue previews are version 0.1.0; the other twelve are version 0.2.0 previews. None has been through the audit cycle described in fastC's [docs/ecosystem.md](https://github.com/fastc-lang/fastC/blob/main/docs/ecosystem.md) yet.
 
-**Facade or real?** A *facade* re-exports a module that ships in the fastC compiler's built-in prelude, so any fastC program can already `use json::...;` with no dependency. The package exists so the code can be added with `fastc add`, pinned by commit and hash, imported under its own name, and so `fastc add` reports the capabilities it uses (functions that take a capability are thin wrappers in `src/lib.fc`). Moving the implementations out of the prelude into these packages is tracked in [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65). `sqlite` and `bitset` have their own implementations.
+**Facade or real?** A *facade* re-exports a module that ships in the fastC compiler's built-in prelude, so any fastC program can already `use json::...;` with no dependency. The package exists so the code can be added with `fastc add`, pinned by commit and hash, imported under its own name, and so `fastc add` reports the capabilities it uses (functions that take a capability are thin wrappers in `src/lib.fc`). Moving the implementations out of the prelude into these packages is tracked in [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65). `sqlite`, `bitset` and `timer-queue` have their own implementations.
 
 ## Adding a package
 

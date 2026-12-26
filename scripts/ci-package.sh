@@ -44,6 +44,7 @@ case "$name" in
   regex) expect_lines=('66 at 6..8' 'matches: 2') ;;
   sqlite) cflags=(--cflags=-lsqlite3); expect_lines=('ada' 'grace') ;;
   time) expect_lines=('1970-01-01T00:00:00Z') ;;
+  timer-queue) expect_lines=('timer order and cancellation checked') ;;
   toml) expect_lines=('port=8080' 'debug=true' 'timeout=30') ;;
   uuid) expect_regex='^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' ;;
   *) ;;  # exit status only
