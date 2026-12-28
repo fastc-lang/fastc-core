@@ -79,7 +79,7 @@ and so on. Statements and databases are released explicitly (`finalize`,
 | `open_memory` | `() -> res(Db, SqlError)` | Private in-memory database; no capability (see below). |
 | `close` | `(mref(Db)) -> void` | Live statements keep the connection open until they are finalized. |
 | `exec` | `(ref(Db), sql: raw(u8)) -> res(i64, SqlError)` | One or more `;`-separated statements; returns rows changed. |
-| `prepare` | `(ref(Db), sql: raw(u8)) -> res(Stmt, SqlError)` | First statement only. |
+| `prepare` | `(ref(Db), sql: raw(u8)) -> res(Stmt, SqlError)` | First statement only. SQL with no statement (empty, whitespace only, or comments only): SQLITE_MISUSE (21). |
 | `bind_i64` / `bind_f64` / `bind_null` | `(mref(Stmt), index: i32, ...) -> res(bool, SqlError)` | Index from 1; past the last parameter: SQLITE_RANGE (25). |
 | `bind_text` | `(mref(Stmt), index: i32, ref(Str)) -> res(bool, SqlError)` | SQLite copies the bytes. |
 | `bind_blob` | `(mref(Stmt), index: i32, ref(Vec[u8])) -> res(bool, SqlError)` | SQLite copies the bytes; an empty vector is a zero-length blob, not NULL. |
@@ -142,7 +142,7 @@ SQL text is a C string (`cstr("...")`), meant for literals. Put values in
 ## Tests
 
 ```bash
-cd tests/api && fastc run --cflags=-lsqlite3       # 49 checks; exit code = failures
+cd tests/api && fastc run --cflags=-lsqlite3       # 53 checks; exit code = failures
 cd tests/contracts && fastc run --cflags=-lsqlite3 -- column-before-step   # must abort
 ```
 

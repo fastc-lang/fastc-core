@@ -141,6 +141,16 @@ fn test_errors(db: ref(Db)) -> i32 {
     if let err(e) = bad {
         fails = (fails + check(cstr("syntax error code is SQLITE_ERROR"), (sqlite::primary_code(e) == 1)));
     }
+    let empty: res(Stmt, SqlError) = sqlite::prepare(db, cstr(""));
+    fails = (fails + check(cstr("empty SQL is err"), is_err(empty)));
+    if let err(e) = empty {
+        fails = (fails + check(cstr("empty SQL code is SQLITE_MISUSE"), (sqlite::primary_code(e) == 21)));
+    }
+    let comment: res(Stmt, SqlError) = sqlite::prepare(db, cstr("-- comment"));
+    fails = (fails + check(cstr("comment-only SQL is err"), is_err(comment)));
+    if let err(e) = comment {
+        fails = (fails + check(cstr("comment-only SQL code is SQLITE_MISUSE"), (sqlite::primary_code(e) == 21)));
+    }
     let missing: res(i64, SqlError) = sqlite::exec(db, cstr("SELECT * FROM no_such_table"));
     fails = (fails + check(cstr("missing table is err"), is_err(missing)));
     let msg: Str = str::from_cstr(sqlite::last_message(db));

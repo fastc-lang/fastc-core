@@ -78,6 +78,7 @@ extern "C" {
     unsafe fn sqlite3_column_bytes(stmt: rawm(u8), col: i32) -> i32;
     unsafe fn fc_rawm_null() -> rawm(u8);
     unsafe fn fc_raw_null() -> raw(u8);
+    unsafe fn fc_raw_is_null(p: rawm(u8)) -> bool;
 }
 
 // An open database connection. `open` is false once `close` ran.
@@ -114,6 +115,10 @@ fn rc_cantopen() -> i32 {
 
 fn rc_toobig() -> i32 {
     return 18;
+}
+
+fn rc_misuse() -> i32 {
+    return 21;
 }
 
 fn rc_row() -> i32 {
@@ -308,7 +313,8 @@ pub fn last_insert_rowid(db: ref(Db)) -> i64 {
 
 /// Compile the first statement in `sql`. Text after the first statement
 /// is ignored. Use `?` placeholders for values and the `bind_*`
-/// functions to supply them.
+/// functions to supply them. Returns SQLITE_MISUSE (21) when `sql`
+/// contains no statement (empty, whitespace only, or comments only).
 @requires(deref(db).open)
 @purity(io)
 pub fn prepare(db: ref(Db), sql: raw(u8)) -> res(Stmt, SqlError) {
@@ -322,6 +328,11 @@ pub fn prepare(db: ref(Db), sql: raw(u8)) -> res(Stmt, SqlError) {
             discard(sqlite3_finalize(handle));
         }
         return err(fail(rc));
+    }
+    unsafe {
+        if (fc_raw_is_null(handle)) {
+            return err(fail(rc_misuse()));
+        }
     }
     let n: i32 = 0;
     unsafe {

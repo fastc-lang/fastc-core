@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The package can be added with `fastc add` (version 0.2.0 in `fastc.toml`).
 - API tests and contract tests in CI, run against the latest fastC release (cosign-verified) and against fastC main built from source, on Linux and macOS.
 
+### Fixed
+- `prepare` on SQL with no statement (empty or only comments) returns an error instead of a statement whose `step` fails with SQLITE_MISUSE (#7).
+
 ### Changed
 - Moved to [fastc-lang/fastc-core](https://github.com/fastc-lang/fastc-core) as `packages/sqlite`, with its git history. Add it with `fastc add https://github.com/fastc-lang/fastc-core --path packages/sqlite` (fastC main), or as a path dependency on a checkout with fastC 1.5 and earlier. The `fastc-lang/fastc-core-sqlite` repository is retired. CI and releases are the repository's: release tags are now `sqlite-vX.Y.Z`.
 - Requires fastC 1.5 or later: the FFI wrappers are marked `@panics(no_explicit)`, which fastC 1.4 and earlier cannot parse.
