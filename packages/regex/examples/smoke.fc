@@ -1,4 +1,4 @@
-// fastc-core-regex smoke test. Finds the first number in a line and exits 0.
+// fastc-core-regex smoke test. Prints the first match and match count, exits 0.
 
 mod fastc_core_regex;
 
@@ -19,8 +19,30 @@ fn main() -> i32 {
     if let re = unwrap_checked(compile(addr(p))) {
         let r: Regex = re;
         let all: Vec[Match] = find_all(addr(r), addr(text));
-        let first: Match = unwrap_or(find(addr(r), addr(text)), Match { start: cast(usize, 0), end: cast(usize, 0) });
+        let first: Match = unwrap_or(find(addr(r), addr(text)), Match {
+            start: cast(usize, 0),
+            end: cast(usize, 0),
+        });
         let good: bool = (is_match(addr(r), addr(text)) && ((vec::len(addr(all)) == cast(usize, 2)) && ((first.start == cast(usize, 6)) && (first.end == cast(usize, 8)))));
+        let line: Str = str::make();
+        let k: usize = first.start;
+        while (k < first.end) {
+            str::push_byte(addrm(line), str::byte_at(addr(text), k));
+            k = (k + cast(usize, 1));
+        }
+        str::push_cstr(addrm(line), cstr(" at "));
+        str::push_i64(addrm(line), cast(i64, first.start));
+        str::push_cstr(addrm(line), cstr(".."));
+        str::push_i64(addrm(line), cast(i64, first.end));
+        io::print_str(addr(line));
+        io::println(cstr(""));
+        str::dispose(addrm(line));
+        let counts: Str = str::make();
+        str::push_cstr(addrm(counts), cstr("matches: "));
+        str::push_i64(addrm(counts), cast(i64, vec::len(addr(all))));
+        io::print_str(addr(counts));
+        io::println(cstr(""));
+        str::dispose(addrm(counts));
         release(addrm(r));
         let bad_err: RegexError = check(addr(bad));
         if (good && (bad_err.code != 0)) {

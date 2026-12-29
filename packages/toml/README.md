@@ -56,7 +56,7 @@ None. Every function here is a pure computation or a read of process state.
 [`examples/smoke.fc`](examples/smoke.fc), run in a project that added this package (`fastc run`):
 
 ```c
-// fastc-core-toml smoke test. Exits 0 when both keys are found.
+// fastc-core-toml smoke test. Prints the values it reads and exits 0.
 
 mod fastc_core_toml;
 
@@ -68,6 +68,28 @@ fn main() -> i32 {
     let port: i64 = find_int(cfg, cstr("port"), cast(i64, -1));
     let debug: bool = find_bool(cfg, cstr("debug"), false);
     let missing: i64 = find_int(cfg, cstr("timeout"), cast(i64, 30));
+    let out: Str = str::make();
+    str::push_cstr(addrm(out), cstr("port="));
+    str::push_i64(addrm(out), port);
+    io::print_str(addr(out));
+    io::println(cstr(""));
+    str::dispose(addrm(out));
+    let dbg: Str = str::make();
+    str::push_cstr(addrm(dbg), cstr("debug="));
+    if (debug) {
+        str::push_cstr(addrm(dbg), cstr("true"));
+    } else {
+        str::push_cstr(addrm(dbg), cstr("false"));
+    }
+    io::print_str(addr(dbg));
+    io::println(cstr(""));
+    str::dispose(addrm(dbg));
+    let timeout: Str = str::make();
+    str::push_cstr(addrm(timeout), cstr("timeout="));
+    str::push_i64(addrm(timeout), missing);
+    io::print_str(addr(timeout));
+    io::println(cstr(""));
+    str::dispose(addrm(timeout));
     if ((port == cast(i64, 8080)) && (debug && (missing == cast(i64, 30)))) {
         return 0;
     }
