@@ -21,6 +21,7 @@ pub use json::arr_end;
 pub use json::key;
 pub use json::str_value;
 pub use json::int_value;
+pub use json::i64_value;
 pub use json::bool_value;
 pub use json::null_value;
 pub use json::release_builder;

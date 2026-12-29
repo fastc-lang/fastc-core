@@ -45,6 +45,7 @@ pub fn arr_end(b: mref(JsonBuilder)) -> void
 pub fn key(b: mref(JsonBuilder), k: raw(u8)) -> void
 pub fn str_value(b: mref(JsonBuilder), s: raw(u8)) -> void     // escapes " \ and control bytes
 pub fn int_value(b: mref(JsonBuilder), n: i32) -> void
+pub fn i64_value(b: mref(JsonBuilder), n: i64) -> void
 pub fn bool_value(b: mref(JsonBuilder), v: bool) -> void
 pub fn null_value(b: mref(JsonBuilder)) -> void
 pub fn release_builder(b: mref(JsonBuilder)) -> void
